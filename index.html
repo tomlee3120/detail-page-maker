@@ -7,100 +7,104 @@
 <title>상세페이지 공식</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{--ink:#000;--red:#E8341C;--line:1.5px solid #000;--ease:cubic-bezier(.2,.8,.2,1)}
+/* Cluely 레퍼런스: 밝은 블루그레이 바탕, 반투명 유리 카드, 1px 옅은 테두리, 부드러운 그림자, 둥근 모서리, 파랑 그라데이션 주버튼 */
+:root{--ink:#19191D;--sub:#62626F;--mute:#8A8F99;--blue:#2F6BFF;--blue2:#1C38EA;--soft:#EEF3FF;
+--ring:0 0 0 1px rgba(25,25,40,.07);--sh:0 1px 2px rgba(15,18,30,.06),0 6px 16px -6px rgba(15,18,30,.12);--glass:rgba(255,255,255,.72);--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;background:#fff;color:#000;font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
-#app{height:100dvh;display:flex;flex-direction:column;max-width:640px;margin:0 auto;border-left:var(--line);border-right:var(--line)}
-.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-weight:700;letter-spacing:-.02em}
-button{font:inherit;font-weight:700;font-size:14px;letter-spacing:-.02em;color:#000;background:#fff;border:var(--line);border-radius:0;height:38px;padding:0 12px;cursor:pointer;transition:transform .08s,background .15s,color .15s,box-shadow .08s}
-button:active{transform:translate(1px,1px)}
-button.on{background:#000;color:#fff}
+html,body{height:100%;margin:0;overflow:hidden;color:var(--ink);font-family:"Pretendard Variable",Pretendard,Inter,-apple-system,sans-serif;-webkit-text-size-adjust:100%;letter-spacing:-.02em}
+body{background:linear-gradient(180deg,#E6EBF4 0%,#F2F4F9 42%,#FAFBFD 100%)}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:640px;margin:0 auto}
+.mono{font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:0}
+button{font:inherit;font-weight:600;font-size:14px;color:var(--ink);background:#fff;border:0;border-radius:12px;height:40px;padding:0 14px;cursor:pointer;box-shadow:var(--ring),0 1px 2px rgba(15,18,30,.06);transition:transform .12s var(--ease),background .2s,color .2s,box-shadow .2s}
+button:active{transform:scale(.97)}
+button.on{background:var(--soft);color:var(--blue);box-shadow:0 0 0 1px rgba(47,107,255,.25)}
+.primary,#save{color:#fff;font-weight:600;background:radial-gradient(100% 100% at 65% 80%,rgba(255,255,255,.45) 0,rgba(255,255,255,0) 100%),radial-gradient(115% 115% at 10% 17%,#1E82E0 0,var(--blue2) 100%);box-shadow:0 8px 18px -6px rgba(47,107,255,.55),inset -2px -2px 4px rgba(191,229,251,.35),inset 2px 2px 4px rgba(19,26,228,.12)}
 /* header */
-.top{height:52px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 12px;border-bottom:2px solid #000}
-.logo{display:flex;align-items:center;gap:8px;font-weight:900;letter-spacing:-.05em;font-size:19px}
-.logo i{width:10px;height:10px;background:var(--red);display:block}
+.top{height:56px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:-.04em;font-size:18px;background:linear-gradient(90deg,#19191D,#626275);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo i{width:18px;height:18px;border-radius:6px;display:block;background:linear-gradient(135deg,#5B93FF,#2F6BFF);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
 .top .r{display:flex;gap:8px;align-items:center}
-#save{background:var(--red);border-color:#000;color:#fff;box-shadow:3px 3px 0 #000;height:36px}
-#save:active{box-shadow:1px 1px 0 #000;transform:translate(2px,2px)}
-#save.ready{animation:nudge 1.6s var(--ease) 2}
-@keyframes nudge{0%,100%{transform:none}40%{transform:translate(-1px,-2px)}60%{transform:none}}
-#exBtn{height:36px}
+#save{height:36px;border-radius:10px;padding:0 16px}
+#exBtn{height:36px;border-radius:999px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#exBtn.on{background:var(--soft)}
 /* stage */
-#stage{flex:1 1 auto;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:14px 16px 16px;background:#fff radial-gradient(#d6d6d6 1px,transparent 1.2px) 0 0/14px 14px}
-#cv{display:block;max-width:100%;max-height:100%;outline:var(--line);box-shadow:5px 5px 0 #000;touch-action:none;background:#fff}
-#cv.swap{animation:swap .28s var(--ease)}
-@keyframes swap{from{opacity:.35;transform:scale(.985)}to{opacity:1;transform:none}}
-#exImg{display:none;max-width:100%;max-height:100%;outline:1.5px solid var(--red);box-shadow:5px 5px 0 var(--red)}
-#stage.ex #cv,#stage.ex #empty{display:none}#stage.ex #exImg{display:block;animation:swap .28s var(--ease)}
-#exTag{display:none;position:absolute;top:10px;left:12px;background:var(--red);color:#fff;font-size:11px;padding:3px 6px}
+#stage{flex:1 1 auto;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:6px 18px 14px}
+#cv{display:block;max-width:100%;max-height:100%;border-radius:14px;box-shadow:var(--ring),0 24px 48px -20px rgba(30,45,90,.28);touch-action:none;background:#fff}
+#cv.swap{animation:swap .35s var(--ease)}
+@keyframes swap{from{opacity:.4;transform:scale(.985)}to{opacity:1;transform:none}}
+#exImg{display:none;max-width:100%;max-height:100%;border-radius:14px;box-shadow:var(--ring),0 24px 48px -20px rgba(30,45,90,.28)}
+#stage.ex #cv,#stage.ex #empty{display:none}#stage.ex #exImg{display:block;animation:swap .35s var(--ease)}
+#exTag{display:none;position:absolute;top:14px;left:26px;background:rgba(25,25,29,.75);backdrop-filter:blur(10px);color:#fff;font-size:11px;padding:5px 10px;border-radius:999px}
 #stage.ex #exTag{display:block}
 #empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
-#empty button{pointer-events:auto;height:auto;padding:18px 22px;border:2px dashed #000;background:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:5px 5px 0 var(--red)}
-#empty b{font-size:34px;line-height:1;font-weight:300;animation:bob 1.8s ease-in-out infinite}
-#empty span{font-size:16px;font-weight:800}
-#empty small{font-size:12px;font-weight:500;color:#555}
-@keyframes bob{50%{transform:translateY(-3px)}}
-#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-#flash.go{animation:flash .45s ease-out}
-@keyframes flash{0%{opacity:.9}100%{opacity:0}}
-/* panel */
-#panel{flex:0 0 auto;border-top:2px solid #000;overflow:hidden}
-.bar{display:flex;align-items:center;justify-content:space-between;height:34px;padding:0 12px;border-bottom:1px solid #000}
-.bar .t{font-size:12px}.bar .t em{font-style:normal;color:var(--red);margin-right:6px}
-#nextBtn{height:24px;font-size:12px;padding:0 8px;background:#000;color:#fff}
-.pane{display:none;padding:10px 12px 12px;gap:8px;flex-direction:column}
-.pane.on{display:flex;animation:paneIn .24s var(--ease)}
-@keyframes paneIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#empty button{pointer-events:auto;height:auto;padding:22px 26px;border-radius:20px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:var(--ring),0 18px 40px -14px rgba(30,45,90,.25),inset 0 1px 0 rgba(255,255,255,.9)}
+#empty b{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:400;color:#fff;background:linear-gradient(135deg,#5B93FF,#2F6BFF);box-shadow:0 8px 16px -6px rgba(47,107,255,.6);animation:breathe 2.4s ease-in-out infinite}
+#empty span{font-size:16px;font-weight:700}
+#empty small{font-size:12px;font-weight:500;color:var(--mute)}
+@keyframes breathe{50%{transform:translateY(-2px);box-shadow:0 12px 22px -6px rgba(47,107,255,.6)}}
+#flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%);opacity:0;pointer-events:none}
+#flash.go{animation:flash .6s ease-out}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+/* panel = 유리 카드 */
+#panel{flex:0 0 auto;margin:0 10px;border-radius:22px;background:var(--glass);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);box-shadow:var(--ring),0 10px 30px -12px rgba(30,45,90,.18),inset 0 1px 0 rgba(255,255,255,.9);overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;height:46px;padding:0 12px 0 14px}
+.bar .t{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.bar .t em{font-style:normal;font-size:11px;font-weight:600;color:#fff;padding:3px 8px;border-radius:999px;background:linear-gradient(#5B93FF,#2F6BFF)}
+#nextBtn{height:30px;font-size:13px;padding:0 12px;border-radius:999px;background:var(--ink);color:#fff;box-shadow:none}
+.pane{display:none;padding:2px 12px 14px;gap:10px;flex-direction:column}
+.pane.on{display:flex;animation:paneIn .3s var(--ease)}
+@keyframes paneIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .pane[data-p=formula]{height:min(36dvh,300px)}
 .pane[data-p=info]{max-height:min(34dvh,290px)}
-/* tabs */
-#tabs{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);border-top:2px solid #000;padding-bottom:env(safe-area-inset-bottom)}
-#tabs button{position:relative;height:56px;border:0;border-right:1.5px solid #000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px}
-#tabs button:last-child{border-right:0}
-#tabs button small{font-size:10px;opacity:.55}
-#tabs button.done::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;background:var(--red);animation:pop .3s var(--ease)}
+/* tabs = 세그먼트 */
+#tabs{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 10px calc(10px + env(safe-area-inset-bottom));padding:4px;border-radius:18px;background:rgba(255,255,255,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--ring)}
+#tabs button{position:relative;height:48px;border-radius:14px;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:14px;color:var(--mute)}
+#tabs button small{font-size:10px;font-weight:600}
+#tabs button.on{background:#fff;color:var(--ink);box-shadow:var(--sh)}
+#tabs button.done::after{content:"";position:absolute;top:8px;right:12px;width:6px;height:6px;border-radius:50%;background:var(--blue);animation:pop .3s var(--ease)}
 @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
 /* inputs */
-input[type=text],input[type=number],textarea{width:100%;font:inherit;font-size:16px;font-weight:700;color:#000;border:0;border-bottom:1.5px solid #000;border-radius:0;background:transparent;padding:8px 0;outline:0;transition:border-color .15s}
-input::placeholder,textarea::placeholder{color:#A6A6A6;font-weight:500}
-textarea{resize:none;height:60px}
-input:focus,textarea:focus{border-bottom-color:var(--red)}
-.row{display:grid;grid-template-columns:62px 1fr;align-items:end;gap:8px}
-.row label{font-size:12px;font-weight:700;padding-bottom:11px;white-space:nowrap}
-.row label.blue{color:#3182F6}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
-.cell label{display:block;font-size:11px;font-weight:700;margin-top:4px}
+input[type=text],input[type=number],textarea{width:100%;font:inherit;font-size:16px;font-weight:600;color:var(--ink);border:0;border-radius:12px;background:rgba(255,255,255,.85);padding:10px 12px;outline:0;box-shadow:var(--ring);transition:box-shadow .2s}
+input::placeholder,textarea::placeholder{color:#A9AEB8;font-weight:500}
+textarea{resize:none;height:64px}
+input:focus,textarea:focus{box-shadow:0 0 0 1px rgba(47,107,255,.5),0 0 0 4px rgba(47,107,255,.14)}
+.row{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:8px}
+.row label{font-size:12px;font-weight:600;color:var(--sub);white-space:nowrap}
+.row label.blue{color:var(--blue)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.cell label{display:block;font-size:11px;font-weight:600;color:var(--sub);margin:2px 0 5px 2px}
 .full{grid-column:1/-1}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tiles button{height:46px}
 .tiles .wide{grid-column:1/-1}
-.hint{font-size:12px;color:#666}
-.chips{display:flex;gap:6px;overflow-x:auto;flex:0 0 auto;scrollbar-width:none;scroll-behavior:smooth}
+.hint{font-size:12px;color:var(--mute)}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:0 0 auto;scrollbar-width:none;scroll-behavior:smooth;padding:2px}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:0 0 auto;height:32px;font-size:13px;padding:0 10px}
+.chips button{flex:0 0 auto;height:32px;font-size:13px;padding:0 12px;border-radius:999px}
 .fhead{display:flex;gap:6px;align-items:center;flex:0 0 auto}
-.fhead .ft{flex:1;min-width:0;font-weight:800;font-size:15px;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fhead .ft i{font-style:normal;color:var(--red);margin-right:6px}
-.fhead button{width:36px;padding:0;flex:0 0 auto}
-.list{flex:1;min-height:0;overflow-y:auto;border:var(--line);scroll-behavior:smooth}
-.fi{display:flex;width:100%;height:42px;align-items:center;border:0;border-bottom:1px solid #000;text-align:left;font-weight:600;padding:0 10px;gap:10px}
-.fi:last-child{border-bottom:0}
-.fi b{width:28px;font-weight:800}
-.fi.on{background:#000;color:#fff}
-.info{flex:1;min-height:0;overflow-y:auto;border:var(--line);padding:10px;font-size:14px;line-height:1.55;font-weight:500;animation:paneIn .2s var(--ease)}
-.info b{display:block;font-weight:800;margin-top:6px}.info b:first-child{margin-top:0}
-.need{font-size:12px;line-height:1.45;color:#444;flex:0 0 auto}
-.fields{flex:1;min-height:0;overflow-y:auto;align-content:start}
-.chk{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;height:40px}
-.chk input{width:20px;height:20px;accent-color:#000;margin:0}
-input[type=range]{width:100%;accent-color:#000}
+.fhead .ft{flex:1;min-width:0;font-weight:700;font-size:15px;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fhead .ft i{font-style:normal;color:var(--blue);margin-right:6px}
+.fhead button{width:36px;height:36px;padding:0;flex:0 0 auto;border-radius:10px}
+.list{flex:1;min-height:0;overflow-y:auto;scroll-behavior:smooth;border-radius:14px;background:rgba(255,255,255,.6);box-shadow:var(--ring);padding:4px}
+.fi{display:flex;width:100%;height:42px;align-items:center;background:transparent;box-shadow:none;text-align:left;font-weight:500;padding:0 10px;gap:10px;border-radius:10px}
+.fi b{width:26px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.fi.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:var(--sh)}
+.fi.on b{color:var(--blue)}
+.info{flex:1;min-height:0;overflow-y:auto;border-radius:14px;background:rgba(255,255,255,.7);box-shadow:var(--ring);padding:12px;font-size:14px;line-height:1.6;font-weight:500;color:var(--sub);animation:paneIn .25s var(--ease)}
+.info b{display:block;font-weight:700;color:var(--ink);margin-top:8px}.info b:first-child{margin-top:0}
+.need{font-size:12px;line-height:1.45;color:var(--sub);flex:0 0 auto}
+.fields{flex:1;min-height:0;overflow-y:auto;align-content:start;padding:2px}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;height:40px}
+.chk input{width:20px;height:20px;accent-color:var(--blue);margin:0}
+input[type=range]{width:100%;accent-color:var(--blue);box-shadow:none;background:none;padding:0}
 .ratios{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ratios button{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
-.ratios button i{display:block;border:1.5px solid currentColor}
-.wh{display:flex;align-items:center;gap:10px;font-weight:800}
-.small{height:30px;font-size:12px;padding:0 10px}
+.ratios button{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.ratios button i{display:block;border:1.5px solid currentColor;border-radius:3px;opacity:.7}
+.wh{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--sub)}
+.small{height:32px;font-size:12px;padding:0 12px;border-radius:999px}
+#pick1.big{height:64px;border-radius:16px;color:var(--blue);background:rgba(255,255,255,.85)}
 /* toast */
-#toast{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:#000;color:#fff;font-size:14px;font-weight:700;padding:11px 16px;box-shadow:3px 3px 0 var(--red);pointer-events:none;transition:transform .28s var(--ease),opacity .28s;white-space:nowrap;z-index:20}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;background:rgba(25,25,29,.88);backdrop-filter:blur(12px);color:#fff;font-size:14px;font-weight:600;padding:11px 18px;border-radius:999px;box-shadow:0 10px 24px -8px rgba(0,0,0,.35);pointer-events:none;transition:transform .35s var(--ease),opacity .35s;white-space:nowrap;z-index:20}
 #toast.show{transform:translate(-50%,0);opacity:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -111,7 +115,7 @@ input[type=range]{width:100%;accent-color:#000}
   <div id="stage"><canvas id="cv"></canvas><img id="exImg" alt=""><span id="exTag" class="mono">EBOOK EXAMPLE</span>
     <div id="empty"><button id="emptyBtn"><b>+</b><span>제품 사진 올리기</span><small>사진 1장이면 시작할 수 있어요</small></button></div><div id="flash"></div></div>
   <div id="panel">
-    <div class="bar"><span class="t mono" id="barT"></span><button id="nextBtn">다음 →</button></div>
+    <div class="bar"><span class="t" id="barT"></span><button id="nextBtn">다음 →</button></div>
     <div class="pane" data-p="photo" id="pPhoto"></div>
     <div class="pane" data-p="formula">
       <div class="fhead"><button id="prevF" aria-label="이전 공식">←</button><div class="ft" id="curF"></div><button id="infoBtn" aria-label="공식 설명">i</button><button id="nextF" aria-label="다음 공식">→</button></div>
@@ -143,11 +147,11 @@ input[type=range]{width:100%;accent-color:#000}
 <input type="file" id="file2" accept="image/*" hidden>
 <script>
 // 새 버전 자동 반영: 브라우저에 예전 화면이 남아 있으면 최신으로 바꿔 열기
-const APP_VER='20261217-2';
+const APP_VER='20261217-3';
 fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{ const m=t.match(/APP_VER='([^']+)'/);
   if(m&&m[1]!==APP_VER&&sessionStorage.getItem('dpf_up')!==m[1]){ sessionStorage.setItem('dpf_up',m[1]); location.replace(location.pathname+'?v='+m[1]); } }).catch(()=>{});
 </script>
-<script src="formulas.js?v=20261217-2"></script>
+<script src="formulas.js?v=20261217-3"></script>
 <script>
 const F = window.FORMULAS;
 const EX_BASE = 'https://raw.githubusercontent.com/tomlee3120/detail-page-formula/main/skills/detail-page-formula/assets/examples/';
@@ -384,18 +388,18 @@ function swapAnim(){ cv.classList.remove('swap'); void cv.offsetWidth; cv.classL
 $('tabs').innerHTML=STEPS.map(([k,l],i)=>`<button data-t="${k}"><small class="mono">0${i+1}</small>${l}</button>`).join('');
 function isDone(k){ return k==='photo'?!!img : k==='formula'?!!S.picked : k==='text'?!!(S.copy.t1||S.copy.t2) : k==='info'?Object.values(infoOf()).some(v=>typeof v==='string'&&v.trim()) : false; }
 function marks(){ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('done',isDone(b.dataset.t)));
-  const ready=img&&(S.copy.t1||S.copy.t2); $('save').classList.toggle('ready',!!ready&&!S.savedOnce); $('empty').style.display=img?'none':'flex'; }
+  const ready=img&&(S.copy.t1||S.copy.t2); $('empty').style.display=img?'none':'flex'; }
 function setTab(t){ S.tab=t; const i=STEPS.findIndex(s=>s[0]===t);
   document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p===t)); document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  $('barT').innerHTML=`<em>STEP 0${i+1}/05</em>${STEPS[i][2]}`; $('nextBtn').textContent= i===4?'저장하기 ↓':'다음 →'; persist();
+  $('barT').innerHTML=`<em>${i+1}/5</em>${STEPS[i][2]}`; $('nextBtn').textContent= i===4?'저장하기 ↓':'다음 →'; persist();
   requestAnimationFrame(()=>document.querySelectorAll('.pane.on .chips .on, .pane.on .fi.on').forEach(el=>el.scrollIntoView({inline:'center',block:'nearest'}))); }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 $('nextBtn').onclick=()=>{ const i=STEPS.findIndex(s=>s[0]===S.tab); if(i===4) return doSave(); if(i===0&&!img) return $('file').click(); setTab(STEPS[i+1][0]); if(STEPS[i+1][0]==='text'&&!S.copy.t1) setTimeout(()=>$('t1').focus(),250); };
 // 사진
 function buildPhoto(){
   const p=$('pPhoto');
-  if(!img){ p.innerHTML='<div class="tiles"><button class="wide" id="pick1" style="height:64px;border-style:dashed">+ 제품 사진 올리기</button></div><div class="hint">흰 배경이나 단색 배경 사진이면 배경 지우기가 잘 돼요.</div>'; $('pick1').onclick=()=>$('file').click(); return; }
-  p.innerHTML=`<div class="tiles"><button id="pick1">사진 바꾸기</button><button id="bgB" class="${S.bgOff?'on':''}">${S.bgOff?'배경 지움 ✓':'배경 지우기'}</button><button id="fitB">${S.fit==='cover'?'꽉 채우기':'전체 보기'}</button><button id="resetB">위치 초기화 <span class="mono" style="font-size:11px">${Math.round(S.zoom*100)}%</span></button><button class="wide" id="pick2">${img2?'비교 사진 빼기':'+ 비교 사진 (선택)'}</button></div><div class="hint">미리보기에서 끌면 위치, 두 손가락으로 크기, 두 번 탭하면 원래대로</div>`;
+  if(!img){ p.innerHTML='<div class="hint" style="font-size:13px;line-height:1.55;padding:2px 2px 4px">위의 <b style="color:#2F6BFF">사진 올리기</b>를 눌러 시작하세요.<br>흰 배경이나 단색 배경 사진이면 배경 지우기가 잘 돼요.</div>'; return; }
+  p.innerHTML=`<div class="tiles"><button id="pick1">사진 바꾸기</button><button id="bgB" class="${S.bgOff?'on':''}">${S.bgOff?'배경 지움 ✓':'배경 지우기'}</button><button id="fitB">${S.fit==='cover'?'꽉 채우기':'전체 보기'}</button><button id="resetB">위치 초기화 <span class="mono" style="font-size:11px;color:#8A8F99">${Math.round(S.zoom*100)}%</span></button><button class="wide" id="pick2">${img2?'비교 사진 빼기':'+ 비교 사진 (선택)'}</button></div><div class="hint">미리보기에서 끌면 위치, 두 손가락으로 크기, 두 번 탭하면 원래대로</div>`;
   $('pick1').onclick=()=>$('file').click();
   $('pick2').onclick=()=>{ if(img2){img2=null;$('file2').value='';buildPhoto();schedule();} else $('file2').click(); };
   $('bgB').onclick=()=>{ S.bgOff=!S.bgOff; applyBg(); S.zoom=1;S.px=0;S.py=0; buildPhoto(); swapAnim(); schedule(); toast(S.bgOff?'배경을 지웠어요':'원래 사진으로 돌렸어요'); };
