@@ -22,6 +22,8 @@ button.on{background:#000;color:#fff}
 .logo i{width:10px;height:10px;border:1.5px solid #000;display:block}
 #save{height:34px;font-size:14px;font-weight:600;background:#000;color:#fff;padding:0 16px}
 #save:active{background:#333}
+#dice{height:34px;font-size:14px;font-weight:600;background:#fff;color:#000;border:1px solid #000;padding:0 12px;margin-right:6px}
+#dice:active{background:#000;color:#fff}
 /* stage */
 #stage{flex:1 1 auto;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:14px 20px;background:#fff}
 #cv{display:block;max-width:100%;max-height:100%;border:1px solid var(--line);touch-action:none;background:#fff}
@@ -95,7 +97,7 @@ input[type=range]{width:100%;accent-color:#000;border:0;height:auto;padding:0}
 </head>
 <body>
 <div id="app">
-  <header class="top"><span class="logo"><i></i>상세페이지 공식</span><div class="r"><button id="save">저장</button></div></header>
+  <header class="top"><span class="logo"><i></i>상세페이지 공식</span><div class="r"><button id="dice">🎲 레이아웃</button><button id="save">저장</button></div></header>
   <div id="stage"><canvas id="cv"></canvas>
     <div id="flash"></div></div>
   <div id="panel">
@@ -130,7 +132,7 @@ input[type=range]{width:100%;accent-color:#000;border:0;height:auto;padding:0}
 <input type="file" id="file2" accept="image/*" class="vh">
 <script>
 // 새 버전 자동 반영: 브라우저에 예전 화면이 남아 있으면 최신으로 바꿔 열기
-const APP_VER='20261217-9';
+const APP_VER='20261217-11';
 fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{ const m=t.match(/APP_VER='([^']+)'/);
   if(m&&m[1]!==APP_VER&&sessionStorage.getItem('dpf_up')!==m[1]){ sessionStorage.setItem('dpf_up',m[1]); location.replace(location.pathname+'?v='+m[1]); } }).catch(()=>{});
 </script>
@@ -138,6 +140,16 @@ fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.text(
 <script>
 const F = window.FORMULAS;
 const C = {title:'#191F28', body:'#4E5968', sub:'#6B7684', sub2:'#8B95A1', bg:'#F2F4F6', line:'#E5E8EB', white:'#FFFFFF', blue:'#3182F6', ph:'#C5CCD3'};
+const THEMES={
+  light:{title:'#191F28', body:'#4E5968', sub:'#6B7684', sub2:'#8B95A1', bg:'#F2F4F6', line:'#E5E8EB', white:'#FFFFFF', blue:'#3182F6', ph:'#C5CCD3'},
+  white:{title:'#191F28', body:'#4E5968', sub:'#6B7684', sub2:'#8B95A1', bg:'#FFFFFF', line:'#E5E8EB', white:'#F2F4F6', blue:'#3182F6', ph:'#C5CCD3'},
+  dark:{title:'#FFFFFF', body:'#C9CED6', sub:'#9AA1AC', sub2:'#6B7280', bg:'#0F1115', line:'#2A2E36', white:'#1A1D24', blue:'#5B93F7', ph:'#4A505C'}
+};
+// 레이아웃 변형: 본문 배치 × 정렬 × 배경
+const BODY_N={number:4,compare:2,steps:2,list:3,bubble:2,full:2,measure:1,pick:1};
+const VAR={body:0,align:'left',theme:'light'};
+function combos(lay){ const out=[]; for(let b=0;b<(BODY_N[lay]||1);b++) for(const t of ['light','white','dark']) for(const al of ['left','center']) out.push({body:b,theme:t,align:al}); return out; }
+function setVar(){ const lay=layoutOf(), cs=combos(lay), i=((S.vr&&S.vr[S.fid+':'+lay])||0)%cs.length; Object.assign(VAR,cs[i]); Object.assign(C,THEMES[VAR.theme]); return [i+1,cs.length]; }
 const FONT = '"Pretendard Variable", Pretendard, -apple-system, sans-serif';
 const RATIOS = [['4:5',980,1220],['1:1',980,980],['3:4',980,1307],['2:3',980,1470],['9:16',980,1742],['16:9',980,551]];
 const LAYOUT_NAMES = {full:'전면 사진',bubble:'말풍선과 해결',compare:'비교 카드',measure:'측정선',number:'큰 숫자',steps:'단계 흐름',list:'질문 목록',pick:'하나만 선명'};
@@ -159,7 +171,7 @@ const saved = JSON.parse(localStorage.getItem('dpf_state')||'{}');
 const S = Object.assign({fid:1,w:980,h:1220,pname:'',byF:{},zoom:1,px:0,py:0,fit:'contain',scale:1}, saved, {scale:1});
 let img=null, img2=null, exporting=false;
 const cur = ()=> F[S.fid-1];
-S.copy=S.copy||{t1:'',t2:'',sub:''}; S.info=S.info||{}; S.layOv=S.layOv||{}; delete S.byF;
+S.copy=S.copy||{t1:'',t2:'',sub:''}; S.vr=S.vr||{}; S.info=S.info||{}; S.layOv=S.layOv||{}; delete S.byF;
 function layoutOf(){ return S.layOv[S.fid] || cur().layout; }
 function infoOf(lay=layoutOf()){ return S.info[lay]||(S.info[lay]={}); }
 // 공식별 예시 (회색 미리보기 문구)
@@ -245,7 +257,7 @@ function photo(im, r, {fit=S.fit, alpha=1, user=true, radius=0, main=true, place
 // ---------- 레이아웃 ----------
 const L = {
   full(a,d,top){
-    const bleed=!!d.bleed;
+    const bleed=!!d.bleed || VAR.body===1;
     const r = bleed? {x:0,y:0,w:S.w,h:S.h} : {x:0,y:a.y,w:S.w,h:S.h-a.y};
     photo(img, r, {fit:S.bgOff?'contain':'cover'});
     const v=V(d.card,PH('card',''));
@@ -257,12 +269,23 @@ const L = {
   bubble(a,d){
     const v=V(d.bubble,PH('bubble','"이럴 때 정말 불편해요"')); const pad=36, bw=a.w;
     ctx.font=font(600,38); const lines=v.t? wrap(v.t,bw-pad*2).length:1; const bh=Math.min(lines,3)*38*1.4+pad*2;
+    if(VAR.body===1){ const ph={x:a.x,y:a.y,w:a.w,h:a.h-bh*0.5}; photo(img,ph,{radius:28,fit:S.bgOff?'contain':'cover'}); const by=a.y+a.h-bh; card(a.x+30,by,bw-60,bh,C.white,28);
+      text(v,a.x+30+pad,by+pad,bw-60-pad*2,{size:38,weight:600,color:C.title,lh:1.4,maxLines:3}); return; }
     card(a.x,a.y,bw,bh); // 꼬리
     ctx.save(); ctx.fillStyle=C.white; ctx.beginPath(); ctx.moveTo(a.x+90,a.y+bh-1); ctx.lineTo(a.x+140,a.y+bh-1); ctx.lineTo(a.x+100,a.y+bh+34); ctx.closePath(); ctx.fill(); ctx.restore();
     text(v,a.x+pad,a.y+pad,bw-pad*2,{size:38,weight:600,color:C.title,lh:1.4,maxLines:3});
     const py=a.y+bh+60; photo(img,{x:a.x,y:py,w:a.w,h:a.y+a.h-py},{});
   },
   compare(a,d){
+    if(VAR.body===1){ const g=20, h1=(a.h-g)*0.42, h2=a.h-g-h1;
+      [[a.y,h1,'lt','lv','일반 제품','기존 방식의 결과',false],[a.y+h1+g,h2,'rt','rv','이 제품','이 제품의 결과',true]].forEach(([y,h,tk,vk,tph,vph,mine])=>{
+        card(a.x,y,a.w,h,mine?C.white:C.white); if(mine){ ctx.save(); ctx.strokeStyle=C.blue; ctx.lineWidth=5; rr(a.x+2,y+2,a.w-4,h-4,24); ctx.stroke(); ctx.restore(); }
+        const iw=a.w*0.44, ir={x:a.x+24,y:y+24,w:iw,h:h-48};
+        if(mine) photo(img,ir,{radius:16}); else if(img2) photo(img2,ir,{fit:S.fit,user:false,main:false,radius:16}); else { ctx.fillStyle=C.bg; rr(ir.x,ir.y,ir.w,ir.h,16); ctx.fill(); }
+        const tx=a.x+iw+56, tw=a.w-iw-80; const tv=V(d[tk],PH(tk,tph)); ctx.font=font(700,30); const pw=Math.min(tw, ctx.measureText(tv.t||' ').width+40);
+        ctx.fillStyle= mine? C.blue : C.line; rr(tx,y+40,pw,52,26); ctx.fill(); ctx.fillStyle= mine? '#fff' : C.body; if(tv.ph&&tv.t) ctx.fillStyle= mine?'#D6E6FD':C.sub2; ctx.textBaseline='middle'; ctx.textAlign='center'; ctx.fillText(tv.t,tx+pw/2,y+66,tw-20); ctx.textAlign='left';
+        text(V(d[vk],PH(vk,vph)),tx,y+120,tw,{size:mine?44:38,weight:700,color:mine?C.title:C.sub,lh:1.3,maxLines:4}); });
+      return; }
     const g=24, cw=(a.w-g)/2, h=a.h;
     [[a.x,'lt','lv','일반 제품','기존 방식의 결과',false],[a.x+cw+g,'rt','rv','이 제품','이 제품의 결과',true]].forEach(([x,tk,vk,tph,vph,mine])=>{
       card(x,a.y,cw,h);
@@ -284,17 +307,22 @@ const L = {
     text(V(d.ml,PH('ml','실제 길이')),a.x,y+46,a.w,{size:30,weight:500,color:C.sub,align:'center',maxLines:1});
   },
   number(a,d){
-    const nv=V(d.num,PH('num','하루 36원')); const s=line1(nv,a.x,a.y,a.w,{size:Math.min(200,a.h*0.2),weight:800,color:C.title,min:60});
-    let y=a.y+(s||0)*1.1+8; y+=text(V(d.nl,PH('nl','숫자가 뜻하는 것')),a.x,y,a.w,{size:36,weight:600,color:C.body,maxLines:2})+8;
-    y+=text(V(d.calc,PH('calc','39,000원 ÷ 3년')),a.x,y,a.w,{size:30,weight:500,color:C.sub,maxLines:1});
-    y+=40; photo(img,{x:a.x,y,w:a.w,h:a.y+a.h-y},{});
+    const nv=V(d.num,PH('num','하루 36원')), lv=V(d.nl,PH('nl','숫자가 뜻하는 것')), cv2=V(d.calc,PH('calc','39,000원 ÷ 3년'));
+    const al=VAR.align, b=VAR.body, ns=Math.min(200,a.h*0.2);
+    const block=(x,y,w,{size=ns,align=al,numColor=C.title}={})=>{ const s=line1(nv,x,y,w,{size,weight:800,color:numColor,min:56,align}); let yy=y+(s||0)*1.1+8;
+      yy+=text(lv,x,yy,w,{size:36,weight:600,color:C.body,maxLines:2,align})+8; yy+=text(cv2,x,yy,w,{size:30,weight:500,color:C.sub,maxLines:1,align}); return yy-y; };
+    if(b===0){ const h=block(a.x,a.y,a.w); const y=a.y+h+40; photo(img,{x:a.x,y,w:a.w,h:a.y+a.h-y},{}); }
+    else if(b===1){ const hb=ns*1.1+8+36*1.35+8+30*1.35; const ph={x:a.x,y:a.y,w:a.w,h:a.h-hb-40}; photo(img,ph,{radius:28,fit:S.bgOff?'contain':'cover'}); block(a.x,a.y+a.h-hb,a.w); }
+    else if(b===2){ photo(img,{x:a.x,y:a.y,w:a.w,h:a.h},{radius:28,fit:S.bgOff?'contain':'cover'}); const cw=a.w*0.62, s2=Math.min(150,ns), ch=s2*1.1+8+36*1.35+30*1.35+80; const cx= al==='center'? a.x+(a.w-cw)/2 : a.x+32, cy=a.y+a.h-ch-32;
+      card(cx,cy,cw,ch,C.white,28); ctx.save(); ctx.shadowColor='transparent'; block(cx+36,cy+36,cw-72,{size:s2,numColor:C.blue}); ctx.restore(); }
+    else { const lw=a.w*0.5, s3=Math.min(140,ns); const hb=s3*1.1+8+36*1.35*2+8+30*1.35; block(a.x,a.y+Math.max(0,(a.h-hb)/2),lw,{size:s3,align:'left',numColor:C.blue}); photo(img,{x:a.x+lw+24,y:a.y,w:a.w-lw-24,h:a.h},{radius:28,fit:S.bgOff?'contain':'cover'}); }
   },
   steps(a,d){
     const keys=['s1','s2','s3','s4'].filter((k,i)=> i<3 || (d[k]&&d[k].trim()));
     const phs=['첫 단계','둘째 단계','셋째 단계','넷째 단계'];
     const n=keys.length, g=16, cw=(a.w-g*(n-1))/n, ch=Math.max(200,Math.min(300,a.h*0.36));
-    const pr={x:a.x,y:a.y,w:a.w,h:a.h-ch-40}; photo(img,pr,{});
-    keys.forEach((k,i)=>{ const x=a.x+i*(cw+g), y=a.y+a.h-ch; card(x,y,cw,ch);
+    const top=VAR.body===1; const pr= top? {x:a.x,y:a.y+ch+40,w:a.w,h:a.h-ch-40} : {x:a.x,y:a.y,w:a.w,h:a.h-ch-40}; photo(img,pr,top?{radius:28,fit:S.bgOff?'contain':'cover'}:{});
+    keys.forEach((k,i)=>{ const x=a.x+i*(cw+g), y= top? a.y : a.y+a.h-ch; card(x,y,cw,ch);
       ctx.fillStyle=C.bg; ctx.beginPath(); ctx.arc(x+24+26,y+24+26,26,0,Math.PI*2); ctx.fill();
       ctx.fillStyle=C.title; ctx.font=font(800,30); ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String(i+1),x+50,y+51); ctx.textAlign='left';
       text(V(d[k],PH(k,phs[i])),x+24,y+100,cw-48,{size:n>3?30:34,weight:600,color:C.title,maxLines:3,lh:1.3}); });
@@ -302,13 +330,14 @@ const L = {
   list(a,d){
     const keys=['q1','q2','q3','q4'].filter((k,i)=> i<3 || (d[k]&&d[k].trim()));
     const phs=['첫 번째 항목','두 번째 항목','세 번째 항목',''];
-    const rowH=92, ch=keys.length*rowH+40; const y0=a.y+a.h-ch;
-    photo(img,{x:a.x,y:a.y,w:a.w,h:a.h-ch-40},{});
-    card(a.x,y0,a.w,ch);
-    keys.forEach((k,i)=>{ const y=y0+20+i*rowH; if(i) { ctx.fillStyle=C.line; ctx.fillRect(a.x+32,y,a.w-64,2); }
-      const bx=a.x+36, by=y+rowH/2-20; if(d.qc){ ctx.fillStyle=C.title; rr(bx,by,40,40,10); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(bx+10,by+21); ctx.lineTo(bx+17,by+28); ctx.lineTo(bx+30,by+13); ctx.stroke(); }
+    const b=VAR.body, side=b===2; const rowH=side?Math.min(150,(a.h-40)/keys.length):92, ch=keys.length*rowH+40;
+    const lx= side? a.x+a.w*0.42+20 : a.x, lw= side? a.w-a.w*0.42-20 : a.w, y0= side? a.y+(a.h-ch)/2 : b===1? a.y : a.y+a.h-ch;
+    if(side) photo(img,{x:a.x,y:a.y,w:a.w*0.42,h:a.h},{radius:28,fit:S.bgOff?'contain':'cover'}); else if(b===1) photo(img,{x:a.x,y:a.y+ch+40,w:a.w,h:a.h-ch-40},{radius:28,fit:S.bgOff?'contain':'cover'}); else photo(img,{x:a.x,y:a.y,w:a.w,h:a.h-ch-40},{});
+    card(lx,y0,lw,ch);
+    keys.forEach((k,i)=>{ const y=y0+20+i*rowH; if(i) { ctx.fillStyle=C.line; ctx.fillRect(lx+32,y,lw-64,2); }
+      const bx=lx+36, by=y+rowH/2-20; if(d.qc){ ctx.fillStyle=C.blue; rr(bx,by,40,40,10); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(bx+10,by+21); ctx.lineTo(bx+17,by+28); ctx.lineTo(bx+30,by+13); ctx.stroke(); }
       else { ctx.strokeStyle='#B0B8C1'; ctx.lineWidth=3; rr(bx,by,40,40,10); ctx.stroke(); }
-      const v=V(d[k],PH(k,phs[i])); ctx.font=font(600,34); line1(v,bx+64,y+rowH/2-18,a.w-64-100,{size:34,weight:600,min:30}); });
+      const v=V(d[k],PH(k,phs[i])); if(side) text(v,bx+64,y+rowH/2-34,lw-64-60,{size:32,weight:600,color:C.title,maxLines:2,lh:1.25,min:24}); else { ctx.font=font(600,34); line1(v,bx+64,y+rowH/2-18,lw-64-100,{size:34,weight:600,min:30}); } });
   },
   pick(a,d){
     const g=16, side=(a.w-g*2)*0.29, mid=a.w-g*2-side*2, pillH=64;
@@ -333,11 +362,12 @@ function header(overPhoto){
   if(overPhoto){ // 사진 위: 글자 뒤에 흰 카드
     // 높이 미리 계산을 위해 임시 그리기 없이 대략
   }
-  const pn=V(S.pname,'제품명'); ctx.font=font(600,30); ctx.fillStyle=pn.ph?C.ph:C.sub; ctx.textBaseline='top'; if(pn.t){ctx.fillText(pn.t,x,y,mw);} y+=30+22;
+  const al=VAR.align, cen=al==='center';
+  const pn=V(S.pname,'제품명'); ctx.font=font(600,30); ctx.fillStyle=pn.ph?C.ph:C.sub; ctx.textBaseline='top'; ctx.textAlign=al; if(pn.t){ctx.fillText(pn.t,cen?x+mw/2:x,y,mw);} ctx.textAlign='left'; y+=30+22;
   const tSize = Math.max(64, Math.min(92, S.h*0.075, S.w*0.094));
-  const s1=line1(V(st.t1,e1),x,y,mw,{size:tSize}); y+= (s1||tSize)*1.17;
-  const s2=line1(V(st.t2,e2),x,y,mw,{size:tSize,color:C.blue}); y+= (s2||tSize)*1.17;
-  const sv=V(st.sub,'제목의 근거나 조건을 해요체 한 줄로'); if(sv.t){ y+=14; y+=text(sv,x,y,mw,{size:34,weight:500,color:C.body,maxLines:1}); }
+  const s1=line1(V(st.t1,e1),x,y,mw,{size:tSize,align:al}); y+= (s1||tSize)*1.17;
+  const s2=line1(V(st.t2,e2),x,y,mw,{size:tSize,color:C.blue,align:al}); y+= (s2||tSize)*1.17;
+  const sv=V(st.sub,'제목의 근거나 조건을 해요체 한 줄로'); if(sv.t){ y+=14; y+=text(sv,x,y,mw,{size:34,weight:500,color:C.body,maxLines:1,align:al}); }
   return y;
 }
 function render(){
@@ -346,12 +376,13 @@ function render(){
   ctx.setTransform(sc,0,0,sc,0,0);
   ctx.fillStyle=C.bg; ctx.fillRect(0,0,S.w,S.h);
   dragRect=null;
+  setVar(); ctx.fillStyle=C.bg; ctx.fillRect(0,0,S.w,S.h);
   const lay=layoutOf(), d=infoOf(lay);
   // 헤더 높이 먼저 계산 (오프스크린 측정용으로 한 번 그리고 지움)
   ctx.save(); const hy=header(false); ctx.restore();
   ctx.fillStyle=C.bg; ctx.fillRect(0,0,S.w,S.h);
   const a={x:80,y:hy+48,w:S.w-160,h:S.h-80-(hy+48)};
-  if(lay==='full'){ const bleed=L.full({x:0,y:hy+40,w:S.w,h:S.h-hy-40},d); if(bleed){ /* 사진 위 글자: 밝은 카드 */ ctx.save(); ctx.globalAlpha=0.9; ctx.fillStyle=C.white; ctx.fillRect(0,0,S.w,hy+40); ctx.restore(); } header(true); }
+  if(lay==='full'){ const bleed=L.full({x:0,y:hy+40,w:S.w,h:S.h-hy-40},d); if(bleed){ /* 사진 위 글자: 밝은 카드 */ ctx.save(); ctx.globalAlpha=0.9; ctx.fillStyle=C.bg; ctx.fillRect(0,0,S.w,hy+40); ctx.restore(); } header(true); }
   else { header(false); if(a.h>120) L[lay](a,d); }
   // 폰트 로딩 후 다시 그리기
   const all=[S.pname,S.copy.t1,S.copy.t2,S.copy.sub,...Object.values(d).filter(v=>typeof v==='string'),'0123456789가나다'].join(' ');
@@ -514,6 +545,7 @@ async function doSave(){
   toast('저장했어요. 다운로드 폴더를 확인해 주세요');
 }
 $('save').onclick=doSave;
+$('dice').onclick=()=>{ const lay=layoutOf(), key=S.fid+':'+lay, n=combos(lay).length, prev=(S.vr[key]||0)%n; let i=prev; if(n>1) while(i===prev) i=Math.floor(Math.random()*n); S.vr[key]=i; swapAnim(); schedule(); toast('레이아웃 '+(i+1)+' / '+n); };
 buildPhoto(); buildChaps(); setTab(img?(S.tab||'photo'):'photo'); syncFormula(); marks();
 </script>
 </body>
