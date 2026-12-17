@@ -116,6 +116,11 @@ textarea:focus,input:focus{background:#fff;box-shadow:inset 0 0 0 1.5px var(--bl
 <div id="sheet"><div class="grab"></div><h3>공식 고르기</h3><div class="chips" id="chaps"></div><div class="flist" id="flist"></div></div>
 <div id="toast"></div>
 <input type="file" id="file" accept="image/*" class="vh">
+<script>
+const APP_VER='mk-3';
+fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{ const m=t.match(/APP_VER='([^']+)'/);
+  if(m&&m[1]!==APP_VER&&sessionStorage.getItem('mk_up')!==m[1]){ sessionStorage.setItem('mk_up',m[1]); location.replace(location.pathname+'?v='+m[1]); } }).catch(()=>{});
+</script>
 <script src="formulas.js?v=mk1"></script>
 <script>
 const F=window.FORMULAS, $=id=>document.getElementById(id), W=860, H=1100;
