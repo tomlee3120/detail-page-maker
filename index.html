@@ -35,6 +35,18 @@ button.primary{background:#3182F6;color:#fff;border-color:#3182F6;font-weight:70
 .need{margin:6px 0 0;padding-left:18px;font-size:13px;color:#4E5968;line-height:1.6}
 details summary{font-size:13px;color:#3182F6;cursor:pointer;margin-top:10px}
 details img{width:100%;border-radius:8px;margin-top:8px}
+.curF{margin-top:10px;padding:12px;border-radius:10px;background:#191F28;color:#fff;font-size:14px;font-weight:700}
+.fList{margin-top:8px;border:1px solid #E5E8EB;border-radius:12px;overflow:hidden}
+.chap{border-top:1px solid #E5E8EB}.chap:first-child{border-top:0}
+.chap>summary{list-style:none;display:flex;justify-content:space-between;padding:13px 14px;font-size:14px;font-weight:700;color:#191F28;margin:0;background:#FAFBFC}
+.chap>summary::-webkit-details-marker{display:none}
+.chap>summary::after{content:"+";color:#8B95A1;font-weight:500}
+.chap[open]>summary::after{content:"−"}
+.chap>summary span{color:#8B95A1;font-weight:500;margin-left:auto;margin-right:10px}
+.fItem{display:block;width:100%;text-align:left;border:0;border-top:1px solid #F2F4F6;border-radius:0;padding:12px 14px;font-size:14px;background:#fff}
+.fItem b{display:inline-block;min-width:30px;color:#8B95A1}
+.fItem.sel{background:#E8F3FF;color:#1B64DA;font-weight:700}.fItem.sel b{color:#1B64DA}
+section{scroll-margin-top:46vh}
 .check{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px}
 .check input{width:18px;height:18px}
 #bottomBar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid #E5E8EB;z-index:6}
@@ -67,7 +79,8 @@ details img{width:100%;border-radius:8px;margin-top:8px}
   <section>
     <h2>2. 공식 고르기 (100개)</h2>
     <input type="text" id="search" placeholder="번호나 단어로 찾기 (예: 79, 가격)">
-    <select id="formula" style="margin-top:8px"></select>
+    <div id="curF" class="curF"></div>
+    <div id="fList" class="fList"></div>
     <div class="row" style="margin-top:8px"><button id="prevF">이전 공식</button><button id="nextF">다음 공식</button></div>
     <div class="guide" id="fGuide"></div>
     <details id="exDetails"><summary>전자책 예시 이미지 보기</summary><img id="exImg" alt="공식 예시" loading="lazy"></details>
@@ -322,15 +335,20 @@ document.fonts.addEventListener && document.fonts.addEventListener('loadingdone'
 // ---------- UI ----------
 const $=id=>document.getElementById(id);
 function buildFormulaSelect(q=''){
-  const sel=$('formula'); sel.innerHTML=''; let og=null, last='';
-  F.forEach(f=>{ if(q && !(String(f.id)===q.trim() || (f.title+f.chapter+f.structure).includes(q.trim()))) return;
-    if(f.chapter!==last){ og=document.createElement('optgroup'); og.label=f.chapter; sel.appendChild(og); last=f.chapter; }
-    const o=document.createElement('option'); o.value=f.id; o.textContent=`${f.id}. ${f.title}`; og.appendChild(o); });
-  if([...sel.options].some(o=>+o.value===S.fid)) sel.value=S.fid; else if(sel.options.length && q){ S.fid=+sel.options[0].value; sel.value=S.fid; syncFormula(); }
+  q=q.trim(); const box=$('fList'); box.innerHTML=''; const groups={};
+  F.forEach(f=>{ if(q && !(String(f.id)===q || (f.title+f.chapter+f.structure).includes(q))) return; (groups[f.chapter]=groups[f.chapter]||[]).push(f); });
+  const keys=Object.keys(groups); if(!keys.length){ box.innerHTML='<div class="muted" style="padding:14px">찾는 공식이 없어요.</div>'; return; }
+  keys.forEach(ch=>{ const d=document.createElement('details'); d.className='chap';
+    d.open = !!q || groups[ch].some(f=>f.id===S.fid);
+    const sm=document.createElement('summary'); sm.innerHTML=`${ch}<span>${groups[ch][0].id}~${groups[ch][groups[ch].length-1].id}</span>`; d.appendChild(sm);
+    groups[ch].forEach(f=>{ const b=document.createElement('button'); b.type='button'; b.className='fItem'+(f.id===S.fid?' sel':''); b.dataset.id=f.id; b.innerHTML=`<b>${f.id}</b>${f.title}`;
+      b.onclick=()=>{ S.fid=f.id; box.querySelectorAll('.fItem.sel').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); syncFormula(); }; d.appendChild(b); });
+    box.appendChild(d); });
 }
 function syncFormula(){
   const f=cur(), st=fstate();
-  $('formula').value=f.id;
+  $('curF').textContent=`선택한 공식: ${f.id}. ${f.title}`;
+  document.querySelectorAll('.fItem').forEach(x=>x.classList.toggle('sel',+x.dataset.id===f.id));
   $('fGuide').innerHTML=`<b>${f.id}. ${f.title}</b><br>챕터: ${f.chapter} · 구조: ${f.structure}<br><br><b>핵심</b> ${f.core}<br><b>화면</b> ${f.screen}`;
   $('exImg').src=EX_BASE+f.id+'.jpg';
   $('layout').value=layoutOf();
@@ -352,7 +370,6 @@ function buildInfoFields(){
 }
 // 공식
 buildFormulaSelect();
-$('formula').onchange=e=>{S.fid=+e.target.value; syncFormula();};
 $('search').oninput=e=>buildFormulaSelect(e.target.value);
 $('prevF').onclick=()=>{S.fid=S.fid>1?S.fid-1:100; buildFormulaSelect($('search').value=''); syncFormula();};
 $('nextF').onclick=()=>{S.fid=S.fid<100?S.fid+1:1; buildFormulaSelect($('search').value=''); syncFormula();};
