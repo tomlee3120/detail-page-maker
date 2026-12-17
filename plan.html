@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <title>상세페이지 설계도</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
 <style>
 :root{--ink:#000;--sub:#555;--mute:#8C8C8C;--hair:#E2E2E2;--pad:20px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;border-radius:0}
@@ -56,6 +57,10 @@ input::placeholder{color:#B5B5B5}
 .bottom .main{grid-column:1/-1;background:#000;color:#fff;font-weight:600}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,8px);opacity:0;background:#000;color:#fff;font-size:14px;padding:10px 16px;pointer-events:none;transition:.3s;white-space:nowrap;z-index:20}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+.pvbar{position:sticky;top:52px;z-index:4;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:8px var(--pad);border-bottom:1px solid #000;font-size:13px;font-weight:600}
+.pvbar button{height:34px;font-size:13px;padding:0 12px}
+#pvWrap{overflow:hidden;background:#2A2D33}
+#pv{width:860px;transform-origin:0 0}
 @media print{.top,.acts,.bottom,.flow{display:none!important}.card{break-inside:avoid}}
 </style>
 </head>
@@ -83,10 +88,16 @@ input::placeholder{color:#B5B5B5}
   <section class="screen" id="sR">
     <div class="sum"><h2 id="rTitle"></h2><p id="rMeta"></p><div class="flow" id="flow"></div></div>
     <div id="cards"></div>
-    <div class="bottom"><button class="main" id="copyAll">설계도 전체 복사</button><button id="reroll">다른 조합 보기</button><button id="back2">답 바꾸기</button></div>
+    <div class="bottom"><button class="main" id="toPage">상세페이지로 보기</button><button id="copyPrompt">Claude용 프롬프트 복사</button><button id="copyAll">설계도 복사</button><button id="reroll">다른 조합 보기</button><button id="back2">답 바꾸기</button></div>
+  </section>
+
+  <section class="screen" id="sP">
+    <div class="pvbar"><button id="pvBack">← 설계도</button><span>미리보기</span><button id="pvSave">HTML 저장</button></div>
+    <div id="pvWrap"><div id="pv"></div></div>
   </section>
 </div>
 <div id="toast"></div>
+<input type="file" id="phFile" accept="image/*" style="position:fixed;left:-9999px">
 <script src="formulas.js?v=plan1"></script>
 <script>
 const F=window.FORMULAS, byId=id=>F[id-1], $=id=>document.getElementById(id);
@@ -162,24 +173,25 @@ function render(){
       <div class="no"><span>${String(i+1).padStart(2,'0')} ${SLOT[p.k][2]}</span><em>${SLOT[p.k][3]}</em></div>
       ${wf(f.layout)}
       <div><h3><i>공식 ${f.id}</i>${esc(f.title)}</h3><div class="core">${esc(f.core)}</div><div class="scr">${esc(f.screen)}</div><div class="lay">화면 모양: ${LAYN[f.layout]}</div></div>
-      ${f.inputs.length?`<div class="fill">${f.inputs.map((inp,j)=>`<label>${esc(inp.label)}</label><input type="text" data-f="${f.id}" data-j="${j}" value="${esc(fill[j]||'')}" placeholder="예: ${esc(inp.ex)}">`).join('')}</div>`:''}
-      <div class="acts"><button data-swap="${i}">다른 공식으로</button><button data-up="${i}" ${i?'':'disabled'}>위로</button><button data-del="${i}">빼기</button></div>
+      <div class="fill"><label>제목 1줄</label><input type="text" data-f="${f.id}" data-j="t1" value="${esc(fill.t1||'')}" placeholder="예: ${esc(exT(f)[0])}"><label>제목 2줄 (파랑)</label><input type="text" data-f="${f.id}" data-j="t2" value="${esc(fill.t2||'')}" placeholder="예: ${esc(exT(f)[1])}">${f.inputs.map((inp,j)=>`<label>${esc(inp.label)}</label><input type="text" data-f="${f.id}" data-j="${j}" value="${esc(fill[j]||'')}" placeholder="예: ${esc(inp.ex)}">`).join('')}</div>
+      <div class="acts"><button data-photo="${f.id}">${PH[f.id]?'사진 바꾸기 ✓':'+ 사진'}</button><button data-swap="${i}">다른 공식으로</button><button data-up="${i}" ${i?'':'disabled'}>위로</button><button data-del="${i}">빼기</button></div>
     </article>`; }).join('');
   document.querySelectorAll('#cards input').forEach(el=>el.oninput=()=>{ (A.fill[el.dataset.f]=A.fill[el.dataset.f]||{})[el.dataset.j]=el.value; save(); });
+  document.querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>{ phTarget=+b.dataset.photo; $('phFile').click(); });
   document.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{ const p=A.plan[+b.dataset.swap]; const used=new Set(A.plan.map(x=>x.id));
     const nx=p.alt.find(id=>!used.has(id)); if(!nx) return toast('이 자리에 맞는 다른 공식이 없어요');
     p.alt=p.alt.filter(id=>id!==nx).concat(p.id); p.id=nx; const k=Object.keys(SLOT).find(k=>nx>=SLOT[k][0]&&nx<=SLOT[k][1]); p.k=k; save(); render(); document.getElementById('c'+b.dataset.swap).scrollIntoView({block:'nearest'}); });
   document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.up; [A.plan[i-1],A.plan[i]]=[A.plan[i],A.plan[i-1]]; save(); render(); document.getElementById('c'+(i-1)).scrollIntoView({block:'center'}); });
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ if(A.plan.length<=3) return toast('3장은 남겨 주세요'); A.plan.splice(+b.dataset.del,1); save(); render(); });
 }
-function show(which){ $('sQ').classList.toggle('on',which==='q'); $('sR').classList.toggle('on',which==='r'); window.scrollTo(0,0);
+function show(which){ $('sQ').classList.toggle('on',which==='q'); $('sR').classList.toggle('on',which==='r'); $('sP').classList.toggle('on',which==='p'); window.scrollTo(0,0);
   $('topR').innerHTML= which==='r'? '<button id="tBack">답 바꾸기</button><button id="tCopy">복사</button>' : '';
   if(which==='r'){ $('tBack').onclick=()=>show('q'); $('tCopy').onclick=copyAll; } }
 $('go').onclick=()=>{ if(!A.cat) return toast('어떤 제품인지 골라 주세요'); if(!A.price) return toast('가격대를 골라 주세요'); if(!A.weapon.length) return toast('가장 큰 무기를 하나 이상 골라 주세요');
   A.seed=Math.floor(Math.random()*1e9); build(); render(); show('r'); };
 $('reroll').onclick=()=>{ A.seed=Math.floor(Math.random()*1e9); build(); render(); window.scrollTo(0,0); toast('다른 조합으로 다시 짰어요'); };
 $('back2').onclick=()=>show('q');
-function copyAll(){
+function copyAll(){ return navigator.clipboard.writeText(blueprintText()).then(()=>toast('설계도를 복사했어요. 메모장이나 노션에 붙여 넣으세요'),()=>toast('복사하지 못했어요'));
   const lines=[`[${A.pname||'내 제품'} 상세페이지 설계도] ${A.plan.length}장`,''];
   A.plan.forEach((p,i)=>{ const f=byId(p.id), fill=A.fill[p.id]||{};
     lines.push(`${i+1}. ${SLOT[p.k][2]} (${SLOT[p.k][3]}) - 공식 ${f.id} ${f.title}`, `   할 일: ${f.core}`, `   화면: ${f.screen}`);
@@ -187,6 +199,114 @@ function copyAll(){
   navigator.clipboard.writeText(lines.join('\n')).then(()=>toast('설계도를 복사했어요. 메모장이나 노션에 붙여 넣으세요'),()=>toast('복사하지 못했어요'));
 }
 $('copyAll').onclick=copyAll;
+// ----- 사진 (기기 안에서만) -----
+const PH={}; let phTarget=0;
+$('phFile').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+  if(/hei[cf]/i.test(f.type)||/\.hei[cf]$/i.test(f.name)) return toast('HEIC는 안 돼요. JPG나 PNG로 올려 주세요');
+  const r=new FileReader(); r.onload=()=>{ PH[phTarget]=r.result; render(); toast('사진을 넣었어요'); }; r.readAsDataURL(f); });
+function exT(f){ const m=(f.example||'').match(/'([^']+)'/); if(!m) return ['고객이 얻는 결과','이 제품의 답']; const t=m[1], i=t.indexOf(', '); if(i>0) return [t.slice(0,i+1),t.slice(i+2)]; const sp=t.lastIndexOf(' ', Math.ceil(t.length/2)); return sp>0?[t.slice(0,sp),t.slice(sp+1)]:[t,'']; }
+
+// ----- 상세페이지 미리보기 (레퍼런스: 다크/라이트 교차, 섹션 칩, 2줄 제목) -----
+const PCSS=`.dp{font-family:"SUIT Variable",SUIT,"Pretendard Variable",Pretendard,sans-serif;color:#16181D;letter-spacing:-.02em;word-break:keep-all;-webkit-font-smoothing:antialiased;width:860px}
+.dp *{box-sizing:border-box;margin:0;padding:0}
+.dp section{padding:110px 40px;text-align:center;position:relative;overflow:hidden}
+.dp .dk{background:#0F1115;color:#fff}.dp .lt{background:#F2F4F7}.dp .bl{background:#4C82F1;color:#fff}
+.dp .chip{display:inline-block;font-size:24px;font-weight:700;padding:12px 22px;border-radius:14px;background:#16181D;color:#fff}
+.dp .dk .chip{background:#fff;color:#16181D}
+.dp h2{font-size:60px;line-height:1.28;font-weight:800;letter-spacing:-.04em;margin-top:30px}
+.dp h2 .b{color:#4C82F1}.dp .dk h2 .b{color:#6E9BFF}.dp .bl h2 .b{color:#fff;opacity:.78}
+.dp .ph{color:#A9B0BB}.dp .dk .ph{color:#4A505C}
+.dp .grad{background:linear-gradient(180deg,#7FA8FF,#4C82F1 55%,#3A6BE0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dp .bl .grad{background:none;color:#fff;-webkit-text-fill-color:#fff}
+.dp .photo{margin-top:56px;border-radius:32px;overflow:hidden;height:620px;background:#E4E8EE;display:flex;align-items:center;justify-content:center;position:relative}
+.dp .dk .photo{background:#1A1D24}
+.dp .photo img{width:100%;height:100%;object-fit:cover}
+.dp .photo .need{font-size:24px;line-height:1.5;color:#8A92A0;padding:40px;border:3px dashed #B9C0CA;border-radius:24px;margin:30px;max-width:560px}
+.dp .dk .photo .need{border-color:#3A3F4A}
+.dp .card{display:block;grid-template-columns:none;gap:0;border-bottom:0;animation:none;background:#fff;color:#16181D;border-radius:28px;padding:34px 32px;text-align:left}
+.dp .card.row{display:flex}
+.dp .dk .card{background:#1A1D24;color:#fff}
+.dp .card.blue{background:linear-gradient(160deg,#5B8EF5,#3A6BE0);color:#fff;box-shadow:0 24px 50px -20px rgba(76,130,241,.7)}
+.dp .pill{display:inline-block;font-size:20px;font-weight:700;color:#fff;background:#4C82F1;padding:7px 14px;border-radius:10px}
+.dp .pill.g{background:#E4E8EE;color:#6B7280}.dp .dk .pill.g{background:#252932;color:#9AA1AC}
+.dp .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:56px}
+.dp .val{font-size:34px;font-weight:800;line-height:1.4;margin-top:20px;letter-spacing:-.03em}
+.dp .big{font-size:150px;font-weight:900;letter-spacing:-.06em;line-height:1.05;margin-top:56px}
+.dp .lab{font-size:28px;color:#6B7280;font-weight:600;margin-top:14px;line-height:1.5}.dp .dk .lab{color:#9AA1AC}.dp .bl .lab{color:rgba(255,255,255,.85)}
+.dp .stack{display:flex;flex-direction:column;gap:14px;margin-top:56px}
+.dp .row{display:flex;align-items:center;gap:22px;text-align:left}
+.dp .num{flex:0 0 64px;height:64px;border-radius:20px;background:#E7EFFE;color:#4C82F1;font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.dp .dk .num{background:#252932;color:#6E9BFF}
+.dp .row b{font-size:30px;line-height:1.4}
+.dp .bubble{margin-top:56px;background:#fff;color:#16181D;border-radius:32px;padding:44px 40px;font-size:34px;font-weight:700;line-height:1.5;position:relative;text-align:left}
+.dp .dk .bubble{background:#1A1D24;color:#fff}
+.dp .bubble:after{content:"";position:absolute;left:70px;bottom:-28px;border:16px solid transparent;border-top:16px solid #fff;border-left-width:0;border-right-width:26px}
+.dp .dk .bubble:after{border-top-color:#1A1D24}
+.dp .three{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:14px;margin-top:56px;align-items:center}
+.dp .three .card{text-align:center;font-size:28px;font-weight:800}
+.dp .three .card.blue{padding:56px 20px}
+.dp .ruler{margin:34px auto 0;width:80%;height:30px;border-left:4px solid currentColor;border-right:4px solid currentColor;position:relative}
+.dp .ruler:before{content:"";position:absolute;left:0;right:0;top:13px;height:4px;background:currentColor}
+.dp .extra{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:36px}
+.dp .extra span{font-size:22px;font-weight:700;padding:12px 18px;border-radius:14px;background:#E7EFFE;color:#4C82F1}
+.dp .dk .extra span{background:#1A1D24;color:#C9D3E3}
+.dp .foot{background:#000;color:#6B7280;font-size:16px;padding:24px 40px;text-align:left}`;
+const splitL=v=>String(v||'').split(/\s*(?:,\s+|·|\/|\n)\s*/).map(x=>x.trim()).filter(Boolean);
+function numSplit(v){ const m=String(v||'').match(/[-+]?(약\s*)?[\d][\d,.]*\s*(%|원|개|번|회|초|분|시간|일|개월|년|배|cm|mm|kg|g|ml|L|dB|m)?/); if(!m) return [v,'']; const n=m[0].trim(); return [n, String(v).replace(m[0],'').replace(/^[\s,·:\-]+|[\s,·:\-]+$/g,'')]; }
+function pageHTML(forExport){
+  const secs=A.plan.map((p,i)=>{ const f=byId(p.id), d=A.fill[p.id]||{}, [e1,e2]=exT(f);
+    const tone= i===A.plan.length-1? 'bl' : i%2===0? 'dk':'lt';
+    const v=f.inputs.map((_,j)=>(d[j]||'').trim()), has=v.filter(Boolean);
+    const t1=d.t1? esc(d.t1) : `<span class="ph">${esc(e1)}</span>`, t2=d.t2? esc(d.t2) : `<span class="ph">${esc(e2)}</span>`;
+    const photo= PH[p.id]? `<div class="photo"><img src="${PH[p.id]}" alt=""></div>` : `<div class="photo"><div class="need">사진 자리<br>${esc(f.screen)}</div></div>`;
+    let body='';
+    switch(f.layout){
+      case 'number': { const [n,rest]=numSplit(has[has.length>1?1:0]||'0'); const lab=rest||f.inputs[0]?.label||''; body=`<div class="big grad">${esc(n)}</div><div class="lab">${esc(lab)}</div>${has.length>1?`<div class="extra">${has.filter((x,j)=>j!==1).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}`; break; }
+      case 'compare': { let L,R; if(has.length>1){ L=has[0]; R=has.slice(1).join(' · '); } else { const pr=String(has[0]||'').split(/\s*,\s*(?=[^,:]+:)/); if(pr.length>1){ L=pr[0]; R=pr.slice(1).join(', '); } else { L='기존 방법'; R=has[0]||'이 제품의 결과'; } }
+        const lv=x=>{ const m=String(x).match(/^([^:]{1,20}):\s*(.+)$/); return m? [m[1],m[2]] : ['',x]; };
+        const [ll,lt]=lv(L), [rl,rt]=lv(R);
+        body=`<div class="two"><div class="card"><span class="pill g">${esc(ll||'기존')}</span><div class="val" style="opacity:.6">${esc(lt).replace(/,\s+/g,'<br>')}</div></div><div class="card blue"><span class="pill" style="background:rgba(255,255,255,.22)">${esc(rl||'이 제품')}</span><div class="val">${esc(rt).replace(/,\s+/g,'<br>')}</div></div></div>`; break; }
+      case 'steps': { const items=has.length>1? has : splitL(has[0]); body=`<div class="stack">${(items.length?items:['첫 단계','둘째 단계','셋째 단계']).slice(0,5).map((x,k)=>`<div class="card row"><span class="num">${k+1}</span><b>${esc(x)}</b></div>`).join('')}</div>`; break; }
+      case 'list': { const items=has.length>1? has : splitL(has[0]); body=`<div class="stack">${(items.length?items:['첫 번째 항목','두 번째 항목','세 번째 항목']).slice(0,6).map(x=>`<div class="card row"><span class="num">✓</span><b>${esc(x)}</b></div>`).join('')}</div>`; break; }
+      case 'pick': { const it=splitL(has[0]); const o=[it[0]||'옵션 A',it[1]||'옵션 B',it[2]||'옵션 C']; body=`<div class="three"><div class="card" style="opacity:.55">${esc(o[0])}</div><div class="card blue">${esc(o[1])}<div style="font-size:20px;margin-top:10px;opacity:.85">${esc(has[1]||'가장 많이 골라요')}</div></div><div class="card" style="opacity:.55">${esc(o[2])}</div></div>`; break; }
+      case 'bubble': body=`<div class="bubble">“${esc(has[0]||'고객이 하던 고민')}”</div>${photo}`; break;
+      case 'measure': body=`${photo}<div class="ruler"></div><div class="big grad" style="font-size:96px;margin-top:20px">${esc(numSplit(has[0]||'')[0]||has[0]||'')}</div><div class="lab">${esc(numSplit(has[0]||'')[1]||f.inputs[0]?.label||'')}</div>`; break;
+      default: body=`${photo}${has.length?`<div class="extra">${has.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}`;
+    }
+    return `<section class="${tone}"><span class="chip">${esc(SLOT[p.k][3])}</span><h2>${t1}<br><span class="b">${t2}</span></h2>${body}</section>`; }).join('');
+  return `<div class="dp">${secs}<div class="foot">${esc(A.pname||'내 제품')} 상세페이지 · 설계도 ${A.plan.length}장으로 만든 시안</div></div>`;
+}
+function fitPv(){ const w=$('pvWrap').clientWidth, k=Math.min(1,w/860); $('pv').style.transform=`scale(${k})`; $('pvWrap').style.height=($('pv').scrollHeight*k)+'px'; }
+function openPage(){ $('pv').innerHTML=`<style>${PCSS}</style>`+pageHTML(); show('p'); requestAnimationFrame(fitPv); setTimeout(fitPv,600); }
+addEventListener('resize',()=>{ if($('sP').classList.contains('on')) fitPv(); });
+$('toPage').onclick=openPage; $('pvBack').onclick=()=>show('r');
+$('pvSave').onclick=()=>{ const html=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(A.pname||'상세페이지')}</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css"><style>body{margin:0;background:#2A2D33}.dp{margin:0 auto}${PCSS}</style></head><body>${pageHTML(true)}</body></html>`;
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([html],{type:'text/html'})); a.download=`${(A.pname||'상세페이지').replace(/\s+/g,'_')}_상세페이지.html`; document.body.appendChild(a); a.click(); a.remove(); toast('HTML 파일을 저장했어요'); };
+// ----- Claude용 프롬프트 -----
+function blueprintText(){ const lines=[`[${A.pname||'내 제품'} 상세페이지 설계도] ${A.plan.length}장`,''];
+  A.plan.forEach((p,i)=>{ const f=byId(p.id), d=A.fill[p.id]||{};
+    lines.push(`${i+1}. ${SLOT[p.k][2]} (${SLOT[p.k][3]}) - 공식 ${f.id} ${f.title}`, `   할 일: ${f.core}`, `   화면: ${f.screen}`);
+    if(d.t1||d.t2) lines.push(`   - 제목: ${d.t1||''} / ${d.t2||''}`);
+    f.inputs.forEach((inp,j)=>lines.push(`   - ${inp.label}: ${d[j]||'(비어 있음)'}`)); lines.push(''); });
+  return lines.join('\n'); }
+$('copyPrompt').onclick=()=>{ const pr=`아래 설계도대로 상세페이지를 HTML 파일 하나로 만들어 주세요.
+
+[규칙]
+- 폭 860px, 세로로 이어지는 한 페이지. 장마다 <section> 하나.
+- 설계도의 순서, 공식, "화면" 구성을 그대로 따르세요.
+- 설계도에 적힌 숫자, 가격, 후기만 쓰세요. 없는 숫자나 후기는 지어내지 말고 [채우기]로 비워 두세요.
+- 사진이 필요한 자리는 회색 박스에 "어떤 사진이 필요한지"를 적어 두세요. 이미지 생성은 하지 마세요.
+- 문장은 해요체, 제목은 2줄 이내, 한 장에 메시지 하나.
+
+[디자인]
+- 배경: 진한 남색(#0F1115) 섹션과 밝은 회색(#F2F4F7) 섹션을 번갈아, 마지막 장은 파랑(#4C82F1).
+- 섹션 위에 작은 라벨 칩, 그 아래 가운데 정렬 제목 2줄(둘째 줄 파랑 #4C82F1), 회색 보조 문장.
+- 큰 숫자는 파란 그라데이션으로 크게, 카드는 둥근 모서리(28px), 강조색은 파랑 하나만.
+- 글꼴: SUIT (https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css)
+- 모바일에서 읽히게 본문 26px 이상, 제목 56px 이상.
+
+${blueprintText()}`;
+  navigator.clipboard.writeText(pr).then(()=>toast('프롬프트를 복사했어요. Claude에 붙여 넣으세요'),()=>toast('복사하지 못했어요')); };
 if(A.plan){ render(); show('r'); }
 </script>
 </body>
