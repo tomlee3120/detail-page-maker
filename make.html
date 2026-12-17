@@ -117,7 +117,7 @@ textarea:focus,input:focus{background:#fff;box-shadow:inset 0 0 0 1.5px var(--bl
 <div id="toast"></div>
 <input type="file" id="file" accept="image/*" class="vh">
 <script>
-const APP_VER='mk-3';
+const APP_VER='mk-4';
 fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{ const m=t.match(/APP_VER='([^']+)'/);
   if(m&&m[1]!==APP_VER&&sessionStorage.getItem('mk_up')!==m[1]){ sessionStorage.setItem('mk_up',m[1]); location.replace(location.pathname+'?v='+m[1]); } }).catch(()=>{});
 </script>
@@ -133,7 +133,7 @@ const cur=()=>F[S.fid-1];
 const SHORT={'첫 화면과 타깃 정하기':'첫 화면','고객의 문제 꺼내기':'고객의 문제','기존 해결책 뒤집기':'해결책 뒤집기','손해와 수고 보여주기':'손해와 수고','숫자와 스펙을 체감하게':'숫자와 스펙','눈으로 보여주기':'눈으로 보여주기','비교와 시연으로 증명하기':'비교와 시연','실제 사용 장면':'사용 장면','사용 걱정 없애기':'사용 걱정','후기와 사회적 증거':'후기','신뢰와 권위':'신뢰','가격 설득':'가격','구성과 선택 부담 줄이기':'구성과 옵션','구매 확신 주기':'구매 확신','지금 사게 만들기':'지금 사기'};
 
 // 공식 예시 → 빈칸 미리보기
-function exTitle(f){ const m=(f.example||'').match(/'([^']+)'/); if(!m) return ['고객이 얻는 결과','이 제품의 답']; const t=m[1], i=t.indexOf(', '); if(i>0) return [t.slice(0,i+1),t.slice(i+2)];
+function exTitle(f){ const m=(f.example||'').match(/'([^']+)'/); if(!m) return ['고객이 얻는 결과','이 제품의 답']; const t=m[1], i=t.indexOf(', '); if(i>0) return [t.slice(0,i+1),t.slice(i+2)]; if(t.length<=12) return [t,''];
   const sp=[...t.matchAll(/ /g)].map(x=>x.index); if(!sp.length) return [t,'']; const mid=sp.reduce((b,x)=>Math.abs(x-t.length/2)<Math.abs(b-t.length/2)?x:b); return [t.slice(0,mid),t.slice(mid+1)]; }
 const P=(x,y,w,h)=>`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
 const T=(o,x,y,w,h,cls,fit,st='')=> o&&o.t? `<div class="tx ${cls} ${o.c}" style="${P(x,y,w,h)};${st}" data-fit="${fit}">${esc(o.t)}</div>`:'';
