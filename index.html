@@ -113,7 +113,7 @@ input[type=range]{width:100%;accent-color:var(--blue);box-shadow:none;background
 <div id="app">
   <header class="top"><span class="logo"><i></i>상세페이지 공식</span><div class="r"><button id="exBtn">예시</button><button id="save">저장</button></div></header>
   <div id="stage"><canvas id="cv"></canvas><img id="exImg" alt=""><span id="exTag" class="mono">EBOOK EXAMPLE</span>
-    <div id="empty"><button id="emptyBtn"><b>+</b><span>제품 사진 올리기</span><small>사진 1장이면 시작할 수 있어요</small></button></div><div id="flash"></div></div>
+    <div id="flash"></div></div>
   <div id="panel">
     <div class="bar"><span class="t" id="barT"></span><button id="nextBtn">다음 →</button></div>
     <div class="pane" data-p="photo" id="pPhoto"></div>
@@ -147,11 +147,11 @@ input[type=range]{width:100%;accent-color:var(--blue);box-shadow:none;background
 <input type="file" id="file2" accept="image/*" hidden>
 <script>
 // 새 버전 자동 반영: 브라우저에 예전 화면이 남아 있으면 최신으로 바꿔 열기
-const APP_VER='20261217-3';
+const APP_VER='20261217-4';
 fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{ const m=t.match(/APP_VER='([^']+)'/);
   if(m&&m[1]!==APP_VER&&sessionStorage.getItem('dpf_up')!==m[1]){ sessionStorage.setItem('dpf_up',m[1]); location.replace(location.pathname+'?v='+m[1]); } }).catch(()=>{});
 </script>
-<script src="formulas.js?v=20261217-3"></script>
+<script src="formulas.js?v=20261217-4"></script>
 <script>
 const F = window.FORMULAS;
 const EX_BASE = 'https://raw.githubusercontent.com/tomlee3120/detail-page-formula/main/skills/detail-page-formula/assets/examples/';
@@ -388,7 +388,7 @@ function swapAnim(){ cv.classList.remove('swap'); void cv.offsetWidth; cv.classL
 $('tabs').innerHTML=STEPS.map(([k,l],i)=>`<button data-t="${k}"><small class="mono">0${i+1}</small>${l}</button>`).join('');
 function isDone(k){ return k==='photo'?!!img : k==='formula'?!!S.picked : k==='text'?!!(S.copy.t1||S.copy.t2) : k==='info'?Object.values(infoOf()).some(v=>typeof v==='string'&&v.trim()) : false; }
 function marks(){ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('done',isDone(b.dataset.t)));
-  const ready=img&&(S.copy.t1||S.copy.t2); $('empty').style.display=img?'none':'flex'; }
+  const ready=img&&(S.copy.t1||S.copy.t2); }
 function setTab(t){ S.tab=t; const i=STEPS.findIndex(s=>s[0]===t);
   document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p===t)); document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   $('barT').innerHTML=`<em>${i+1}/5</em>${STEPS[i][2]}`; $('nextBtn').textContent= i===4?'저장하기 ↓':'다음 →'; persist();
@@ -398,7 +398,7 @@ $('nextBtn').onclick=()=>{ const i=STEPS.findIndex(s=>s[0]===S.tab); if(i===4) r
 // 사진
 function buildPhoto(){
   const p=$('pPhoto');
-  if(!img){ p.innerHTML='<div class="hint" style="font-size:13px;line-height:1.55;padding:2px 2px 4px">위의 <b style="color:#2F6BFF">사진 올리기</b>를 눌러 시작하세요.<br>흰 배경이나 단색 배경 사진이면 배경 지우기가 잘 돼요.</div>'; return; }
+  if(!img){ p.innerHTML='<div class="tiles"><button class="wide big" id="pick1">사진 선택</button></div><div class="hint">흰 배경이나 단색 배경 사진이면 배경 지우기가 잘 돼요.</div>'; $('pick1').onclick=()=>$('file').click(); return; }
   p.innerHTML=`<div class="tiles"><button id="pick1">사진 바꾸기</button><button id="bgB" class="${S.bgOff?'on':''}">${S.bgOff?'배경 지움 ✓':'배경 지우기'}</button><button id="fitB">${S.fit==='cover'?'꽉 채우기':'전체 보기'}</button><button id="resetB">위치 초기화 <span class="mono" style="font-size:11px;color:#8A8F99">${Math.round(S.zoom*100)}%</span></button><button class="wide" id="pick2">${img2?'비교 사진 빼기':'+ 비교 사진 (선택)'}</button></div><div class="hint">미리보기에서 끌면 위치, 두 손가락으로 크기, 두 번 탭하면 원래대로</div>`;
   $('pick1').onclick=()=>$('file').click();
   $('pick2').onclick=()=>{ if(img2){img2=null;$('file2').value='';buildPhoto();schedule();} else $('file2').click(); };
@@ -435,7 +435,6 @@ function loadImg(file,cb){ if(!file) return; const im=new Image(); im.onload=()=
 $('file').onchange=e=>loadImg(e.target.files[0],im=>{ const first=!img; imgOrig=im; S.bgOff=false; img=im; S.zoom=1;S.px=0;S.py=0; buildPhoto(); swapAnim(); schedule(); marks();
   if(first){ toast('좋아요! 이제 공식을 골라 주세요'); setTimeout(()=>setTab('formula'),500); } });
 $('file2').onchange=e=>loadImg(e.target.files[0],im=>{img2=im;buildPhoto();schedule();});
-$('emptyBtn').onclick=()=>$('file').click();
 // 공식
 let viewChap=cur().chapter; const CHAPS=[...new Set(F.map(f=>f.chapter))];
 function buildChaps(){ const box=$('chapChips'); box.innerHTML='';
