@@ -201,11 +201,11 @@ textarea{height:72px}
 <input type="file" id="file2" accept="image/*" hidden>
 <script>
 // 새 버전 자동 반영: 브라우저에 예전 화면이 남아 있으면 최신으로 바꿔 열기
-const APP_VER='20261217-5';
+const APP_VER='20261217-6';
 fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{ const m=t.match(/APP_VER='([^']+)'/);
   if(m&&m[1]!==APP_VER&&sessionStorage.getItem('dpf_up')!==m[1]){ sessionStorage.setItem('dpf_up',m[1]); location.replace(location.pathname+'?v='+m[1]); } }).catch(()=>{});
 </script>
-<script src="formulas.js?v=20261217-5"></script>
+<script src="formulas.js?v=20261217-6"></script>
 <script>
 const F = window.FORMULAS;
 const EX_BASE = 'https://raw.githubusercontent.com/tomlee3120/detail-page-formula/main/skills/detail-page-formula/assets/examples/';
@@ -235,7 +235,7 @@ S.copy=S.copy||{t1:'',t2:'',sub:''}; S.info=S.info||{}; S.layOv=S.layOv||{}; del
 function layoutOf(){ return S.layOv[S.fid] || cur().layout; }
 function infoOf(lay=layoutOf()){ return S.info[lay]||(S.info[lay]={}); }
 // 공식별 예시 (회색 미리보기 문구)
-function parts(t){ return (t||'').split(/,\s*/).map(x=>x.trim()).filter(Boolean); }
+function parts(t){ return (t||'').split(/,\s+/).map(x=>x.trim()).filter(Boolean); }
 function PH(key, fallback){
   const f=cur(), ins=f.inputs||[], ex0=ins[0]?.ex||'', lab0=(ins[0]?.label||'').replace(/^(고객이 |이 제품의 )/,''), p0=parts(ex0), ex1=ins[1]?.ex||'';
   const m={
