@@ -307,7 +307,8 @@ const $=id=>document.getElementById(id);
 S.tab=S.tab||'formula';
 let viewChap = cur().chapter;
 const CHAPS=[...new Set(F.map(f=>f.chapter))];
-function setTab(t){ S.tab=t; document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p===t)); document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); persist(); }
+function setTab(t){ S.tab=t; document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p===t)); document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); persist();
+  requestAnimationFrame(()=>document.querySelectorAll('.pane.on .chips .on, .pane.on .fi.on').forEach(el=>el.scrollIntoView({inline:'center',block:'nearest'}))); }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 // 사진
 function buildPhoto(){
