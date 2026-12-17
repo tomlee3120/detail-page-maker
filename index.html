@@ -141,7 +141,13 @@ input[type=range]{width:100%;accent-color:#000}
 <div id="toast"></div>
 <input type="file" id="file" accept="image/*" hidden>
 <input type="file" id="file2" accept="image/*" hidden>
-<script src="formulas.js"></script>
+<script>
+// 새 버전 자동 반영: 브라우저에 예전 화면이 남아 있으면 최신으로 바꿔 열기
+const APP_VER='20261217-2';
+fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{ const m=t.match(/APP_VER='([^']+)'/);
+  if(m&&m[1]!==APP_VER&&sessionStorage.getItem('dpf_up')!==m[1]){ sessionStorage.setItem('dpf_up',m[1]); location.replace(location.pathname+'?v='+m[1]); } }).catch(()=>{});
+</script>
+<script src="formulas.js?v=20261217-2"></script>
 <script>
 const F = window.FORMULAS;
 const EX_BASE = 'https://raw.githubusercontent.com/tomlee3120/detail-page-formula/main/skills/detail-page-formula/assets/examples/';
