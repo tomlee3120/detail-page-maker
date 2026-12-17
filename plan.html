@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>상세페이지 설계도</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--ink:#000;--sub:#555;--mute:#8C8C8C;--hair:#E2E2E2;--pad:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;border-radius:0}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;letter-spacing:-.01em;line-height:1.45;-webkit-font-smoothing:antialiased;word-break:keep-all}
+.wrap{max-width:640px;margin:0 auto;min-height:100dvh;border-left:1px solid var(--hair);border-right:1px solid var(--hair)}
+button{font:inherit;font-size:15px;font-weight:500;color:var(--ink);background:#fff;border:1px solid #000;height:44px;padding:0 14px;cursor:pointer}
+button:active{background:#F2F2F2}
+button.on{background:#000;color:#fff}
+.top{position:sticky;top:0;z-index:5;background:#fff;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);border-bottom:1px solid #000}
+.logo{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}.logo i{width:10px;height:10px;border:1.5px solid #000;display:block}
+.top .r{display:flex;gap:6px}.top .r button{height:34px;font-size:13px;padding:0 10px}
+.screen{display:none}.screen.on{display:block}
+h1{font-size:24px;line-height:1.3;letter-spacing:-.03em;margin:28px var(--pad) 6px;font-weight:700}
+.lead{margin:0 var(--pad) 8px;color:var(--sub);font-size:14px}
+.q{padding:18px var(--pad);border-bottom:1px solid var(--hair)}
+.q .lab{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between}
+.q .lab small{font-weight:400;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{height:38px;font-size:14px;padding:0 12px}
+input[type=text]{width:100%;font:inherit;font-size:16px;border:0;border-bottom:1px solid #000;padding:8px 2px;outline:0;background:none}
+input::placeholder{color:#B5B5B5}
+.cta{display:block;width:calc(100% - 2*var(--pad));margin:24px var(--pad) 40px;height:56px;background:#000;color:#fff;font-size:16px;font-weight:600}
+/* 결과 */
+.sum{padding:22px var(--pad) 16px;border-bottom:1px solid #000}
+.sum h2{margin:0 0 4px;font-size:21px;letter-spacing:-.03em}
+.sum p{margin:0;color:var(--sub);font-size:13px}
+.flow{display:flex;gap:0;overflow-x:auto;margin-top:14px;scrollbar-width:none;border:1px solid #000}
+.flow::-webkit-scrollbar{display:none}
+.flow a{flex:0 0 auto;text-decoration:none;color:#000;font-size:12px;font-weight:500;padding:8px 10px;border-right:1px solid #000;white-space:nowrap}
+.flow a:last-child{border-right:0}.flow a b{font-variant-numeric:tabular-nums;margin-right:4px}
+.card{border-bottom:1px solid #000;padding:20px var(--pad);display:grid;grid-template-columns:64px 1fr;gap:6px 16px;animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card .no{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.card .no span{border:1px solid #000;padding:2px 7px}
+.card .no em{font-style:normal;color:var(--mute);font-weight:500}
+.wf{width:64px;height:80px;border:1px solid #000;display:block}
+.card h3{margin:0;font-size:17px;line-height:1.35;letter-spacing:-.02em}
+.card h3 i{font-style:normal;color:var(--mute);font-weight:500;margin-right:6px;font-size:14px}
+.card .core{font-size:14px;color:var(--ink);margin-top:6px}
+.card .scr{font-size:13px;color:var(--sub);margin-top:6px;padding-left:10px;border-left:2px solid #000}
+.card .lay{font-size:11px;color:var(--mute);margin-top:6px}
+.fill{grid-column:1/-1;margin-top:8px}
+.fill label{display:block;font-size:12px;color:var(--sub);margin-top:10px}
+.acts{grid-column:1/-1;display:flex;gap:6px;margin-top:12px}
+.acts button{height:34px;font-size:13px;padding:0 12px}
+.bottom{padding:20px var(--pad) 48px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bottom button{height:50px}
+.bottom .main{grid-column:1/-1;background:#000;color:#fff;font-weight:600}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,8px);opacity:0;background:#000;color:#fff;font-size:14px;padding:10px 16px;pointer-events:none;transition:.3s;white-space:nowrap;z-index:20}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media print{.top,.acts,.bottom,.flow{display:none!important}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><span class="logo"><i></i>상세페이지 설계도</span><div class="r" id="topR"></div></header>
+
+  <section class="screen on" id="sQ">
+    <h1>질문 5개에 답하면<br>상세페이지 순서를 짜 드려요</h1>
+    <p class="lead">100개 공식 중 내 제품에 맞는 것만 골라 장마다 무엇을 넣을지 정리해요.</p>
+    <div class="q"><div class="lab">제품 이름</div><input type="text" id="pname" placeholder="예: 노이즈캔슬링 무선 헤드폰"></div>
+    <div class="q"><div class="lab">어떤 제품인가요?</div><div class="chips" data-k="cat" data-one="1">
+      <button data-v="tech">가전·디지털</button><button data-v="beauty">뷰티</button><button data-v="food">식품</button><button data-v="living">생활·리빙</button><button data-v="fashion">패션·잡화</button><button data-v="baby">유아·반려</button></div></div>
+    <div class="q"><div class="lab">판매 가격은요?</div><div class="chips" data-k="price" data-one="1">
+      <button data-v="low">2만 원 이하</button><button data-v="mid">2~10만 원</button><button data-v="high">10만 원 이상</button></div></div>
+    <div class="q"><div class="lab">가장 큰 무기는요? <small>최대 2개</small></div><div class="chips" data-k="weapon" data-max="2">
+      <button data-v="perf">성능이 확실해요</button><button data-v="value">가격이 착해요</button><button data-v="social">많이 팔렸어요</button><button data-v="trust">인증·전문성</button><button data-v="easy">쓰기 편해요</button><button data-v="mood">예쁘고 감성적이에요</button><button data-v="new">처음 보는 제품이에요</button></div></div>
+    <div class="q"><div class="lab">지금 가진 자료는요? <small>여러 개 가능</small></div><div class="chips" data-k="assets">
+      <button data-v="review">실제 후기</button><button data-v="sales">판매량·순위</button><button data-v="cert">시험성적서·인증</button><button data-v="compare">경쟁 제품 비교</button><button data-v="before">사용 전후 사진</button><button data-v="event">할인·이벤트</button></div></div>
+    <div class="q"><div class="lab">상세페이지 길이는요?</div><div class="chips" data-k="len" data-one="1">
+      <button data-v="6">짧게 6장</button><button data-v="9">보통 9장</button><button data-v="12">길게 12장</button></div></div>
+    <button class="cta" id="go">설계도 만들기</button>
+  </section>
+
+  <section class="screen" id="sR">
+    <div class="sum"><h2 id="rTitle"></h2><p id="rMeta"></p><div class="flow" id="flow"></div></div>
+    <div id="cards"></div>
+    <div class="bottom"><button class="main" id="copyAll">설계도 전체 복사</button><button id="reroll">다른 조합 보기</button><button id="back2">답 바꾸기</button></div>
+  </section>
+</div>
+<div id="toast"></div>
+<script src="formulas.js?v=plan1"></script>
+<script>
+const F=window.FORMULAS, byId=id=>F[id-1], $=id=>document.getElementById(id);
+const st=JSON.parse(localStorage.getItem('plan_state')||'{}');
+const A=Object.assign({cat:'',price:'',weapon:[],assets:[],len:'9',pname:'',seed:1,plan:null,fill:{}},st);
+const save=()=>localStorage.setItem('plan_state',JSON.stringify(A));
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2000); }
+
+// ----- 질문 칩 -----
+document.querySelectorAll('.chips').forEach(box=>{
+  const k=box.dataset.k, one=!!box.dataset.one, max=+box.dataset.max||99;
+  const sync=()=>box.querySelectorAll('button').forEach(b=>b.classList.toggle('on', one? A[k]===b.dataset.v : A[k].includes(b.dataset.v)));
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const v=b.dataset.v;
+    if(one) A[k]=v; else { const i=A[k].indexOf(v); if(i>=0) A[k].splice(i,1); else { if(A[k].length>=max) A[k].shift(); A[k].push(v);} }
+    sync(); save(); });
+  sync();
+});
+$('pname').value=A.pname; $('pname').oninput=e=>{A.pname=e.target.value; save();};
+
+// ----- 공식 고르는 규칙 -----
+const SLOT={hook:[1,5,'첫 화면','3초 안에 붙잡기'],target:[6,8,'타깃','내 얘기라고 느끼게'],problem:[9,13,'문제','고민 꺼내기'],flip:[14,17,'뒤집기','기존 방법의 한계'],loss:[18,24,'손해','안 사면 잃는 것'],
+  number:[25,30,'숫자','차이를 숫자로'],visual:[31,38,'보여주기','눈으로 확인'],proof:[39,44,'증명','비교와 시연'],scene:[45,51,'사용 장면','내 생활에 놓아 보기'],worry:[52,55,'걱정 없애기','쓰기 쉬움'],
+  review:[56,64,'후기','다른 사람의 증거'],trust:[65,74,'신뢰','믿을 근거'],price:[75,82,'가격','싸게 느끼게'],option:[83,91,'구성','고르기 쉽게'],sure:[92,95,'확신','마지막 망설임'],now:[96,100,'지금 사기','미루지 않게']};
+const LEN={6:['hook','problem','proof|number','scene|visual','review|trust','price|sure'],
+  9:['hook','problem','flip|loss','number','proof|visual','scene','review|trust','price','sure|now'],
+  12:['hook','target','problem','flip|loss','number','visual','proof','scene','worry','review|trust','price|option','sure|now']};
+const ONLY={36:['food'],37:['beauty'],38:['fashion'],50:['beauty','fashion'],55:['tech'],86:['fashion'],27:['food','beauty'],70:['food','beauty','baby'],82:['food','beauty','baby'],52:['tech','living'],95:['food','living'],34:['fashion','beauty','living'],29:['living','tech'],45:['tech','living'],91:['food','beauty','fashion'],54:['tech','living','baby'],46:['tech','fashion','living'],21:['tech','living'],24:['tech','living']};
+const FIT={food:[27,36,70,82,95,88,47],beauty:[27,37,40,43,50,70,82],tech:[25,26,41,45,46,52,55,74,78,80],living:[21,24,29,30,45,52,54,69],fashion:[34,38,44,49,50,51,86],baby:[10,12,65,69,70,93,54]};
+const WEAPON={perf:[4,25,26,31,39,40,41,42,43,44],value:[18,19,20,21,28,75,76,77,79,80,81],social:[56,57,58,59,60,61,63,64],trust:[65,66,67,68,69,70,71,72,74],easy:[22,23,48,52,53,54,84],mood:[1,3,34,35,45,47,49,51,71],new:[2,5,11,15,16,31,73]};
+const NEED={review:[57,58,59,60,61,63],sales:[56,64],cert:[65,66,67,68],compare:[39,76],before:[40,44],event:[96,97,98,99]};
+const PRICE={low:[79,28,88,89,90,21,81],mid:[79,80,83,84,88,93],high:[74,75,76,78,80,93,89]};
+function rng(s){ return ()=>{ s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function score(id,r){
+  let s=r()*2.5;
+  if(ONLY[id] && !ONLY[id].includes(A.cat)) s-=100;
+  if((FIT[A.cat]||[]).includes(id)) s+=3;
+  A.weapon.forEach(w=>{ if(WEAPON[w].includes(id)) s+=4; });
+  for(const k in NEED) if(NEED[k].includes(id)) s+= A.assets.includes(k)? 5 : -100;
+  if((PRICE[A.price]||[]).includes(id)) s+=2;
+  return s;
+}
+function candidates(slotKey,r){ const ids=[]; slotKey.split('|').forEach(k=>{ const [a,b]=SLOT[k]; for(let i=a;i<=b;i++) ids.push([i,k]); });
+  return ids.map(([id,k])=>({id,k,s:score(id,r)})).sort((x,y)=>y.s-x.s); }
+function build(){
+  const r=rng(A.seed); const used=new Set();
+  A.plan=LEN[A.len].map(sk=>{ const c=candidates(sk,r).filter(x=>!used.has(x.id)); const best=c[0]; used.add(best.id); return {sk, id:best.id, k:best.k, alt:c.slice(1,6).map(x=>x.id)}; });
+  save();
+}
+
+// ----- 와이어프레임 (레이아웃 모양) -----
+const WF={
+ full:'<rect x="8" y="10" width="34" height="5"/><rect x="8" y="18" width="24" height="3"/><rect x="0" y="30" width="64" height="50" class="f"/>',
+ compare:'<rect x="8" y="8" width="30" height="4"/><rect x="6" y="20" width="24" height="52"/><rect x="34" y="20" width="24" height="52" class="f"/>',
+ measure:'<rect x="8" y="8" width="30" height="4"/><rect x="8" y="18" width="48" height="40" class="f"/><path d="M12 66h40M12 62v8M52 62v8"/>',
+ number:'<rect x="8" y="8" width="26" height="4"/><text x="8" y="38" font-size="20" font-weight="800">00</text><rect x="8" y="44" width="30" height="3"/><rect x="8" y="54" width="48" height="20" class="f"/>',
+ steps:'<rect x="8" y="8" width="30" height="4"/><rect x="8" y="18" width="48" height="30" class="f"/><rect x="8" y="54" width="14" height="18"/><rect x="25" y="54" width="14" height="18"/><rect x="42" y="54" width="14" height="18"/>',
+ bubble:'<rect x="8" y="8" width="30" height="4"/><path d="M8 18h48v16H20l-6 6v-6H8z"/><rect x="8" y="46" width="48" height="28" class="f"/>',
+ list:'<rect x="8" y="8" width="30" height="4"/><rect x="8" y="18" width="48" height="26" class="f"/><rect x="8" y="50" width="48" height="24"/><path d="M12 56h4v4h-4zM12 64h4v4h-4zM20 58h30M20 66h30"/>',
+ pick:'<rect x="8" y="8" width="30" height="4"/><rect x="6" y="26" width="14" height="40"/><rect x="23" y="20" width="18" height="50" class="f"/><rect x="44" y="26" width="14" height="40"/>'
+};
+const LAYN={full:'전면 사진',compare:'비교 카드',measure:'측정선',number:'큰 숫자',steps:'단계 흐름',bubble:'말풍선과 해결',list:'질문 목록',pick:'하나만 선명'};
+const wf=l=>`<svg class="wf" viewBox="0 0 64 80" fill="none" stroke="#000" stroke-width="1"><style>.f{fill:#E9E9E9;stroke:none}text{fill:#000;stroke:none;font-family:Pretendard}</style>${WF[l]||''}</svg>`;
+
+// ----- 결과 그리기 -----
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(){
+  const n=A.plan.length;
+  $('rTitle').textContent=(A.pname||'내 제품')+' 상세페이지 설계도';
+  $('rMeta').textContent=`${n}장 구성 · 위에서 아래로 이 순서대로 만들면 돼요`;
+  $('flow').innerHTML=A.plan.map((p,i)=>`<a href="#c${i}"><b>${i+1}</b>${SLOT[p.k][2]}</a>`).join('');
+  $('cards').innerHTML=A.plan.map((p,i)=>{ const f=byId(p.id), fill=A.fill[p.id]||{};
+    return `<article class="card" id="c${i}">
+      <div class="no"><span>${String(i+1).padStart(2,'0')} ${SLOT[p.k][2]}</span><em>${SLOT[p.k][3]}</em></div>
+      ${wf(f.layout)}
+      <div><h3><i>공식 ${f.id}</i>${esc(f.title)}</h3><div class="core">${esc(f.core)}</div><div class="scr">${esc(f.screen)}</div><div class="lay">화면 모양: ${LAYN[f.layout]}</div></div>
+      ${f.inputs.length?`<div class="fill">${f.inputs.map((inp,j)=>`<label>${esc(inp.label)}</label><input type="text" data-f="${f.id}" data-j="${j}" value="${esc(fill[j]||'')}" placeholder="예: ${esc(inp.ex)}">`).join('')}</div>`:''}
+      <div class="acts"><button data-swap="${i}">다른 공식으로</button><button data-up="${i}" ${i?'':'disabled'}>위로</button><button data-del="${i}">빼기</button></div>
+    </article>`; }).join('');
+  document.querySelectorAll('#cards input').forEach(el=>el.oninput=()=>{ (A.fill[el.dataset.f]=A.fill[el.dataset.f]||{})[el.dataset.j]=el.value; save(); });
+  document.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{ const p=A.plan[+b.dataset.swap]; const used=new Set(A.plan.map(x=>x.id));
+    const nx=p.alt.find(id=>!used.has(id)); if(!nx) return toast('이 자리에 맞는 다른 공식이 없어요');
+    p.alt=p.alt.filter(id=>id!==nx).concat(p.id); p.id=nx; const k=Object.keys(SLOT).find(k=>nx>=SLOT[k][0]&&nx<=SLOT[k][1]); p.k=k; save(); render(); document.getElementById('c'+b.dataset.swap).scrollIntoView({block:'nearest'}); });
+  document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.up; [A.plan[i-1],A.plan[i]]=[A.plan[i],A.plan[i-1]]; save(); render(); document.getElementById('c'+(i-1)).scrollIntoView({block:'center'}); });
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ if(A.plan.length<=3) return toast('3장은 남겨 주세요'); A.plan.splice(+b.dataset.del,1); save(); render(); });
+}
+function show(which){ $('sQ').classList.toggle('on',which==='q'); $('sR').classList.toggle('on',which==='r'); window.scrollTo(0,0);
+  $('topR').innerHTML= which==='r'? '<button id="tBack">답 바꾸기</button><button id="tCopy">복사</button>' : '';
+  if(which==='r'){ $('tBack').onclick=()=>show('q'); $('tCopy').onclick=copyAll; } }
+$('go').onclick=()=>{ if(!A.cat) return toast('어떤 제품인지 골라 주세요'); if(!A.price) return toast('가격대를 골라 주세요'); if(!A.weapon.length) return toast('가장 큰 무기를 하나 이상 골라 주세요');
+  A.seed=Math.floor(Math.random()*1e9); build(); render(); show('r'); };
+$('reroll').onclick=()=>{ A.seed=Math.floor(Math.random()*1e9); build(); render(); window.scrollTo(0,0); toast('다른 조합으로 다시 짰어요'); };
+$('back2').onclick=()=>show('q');
+function copyAll(){
+  const lines=[`[${A.pname||'내 제품'} 상세페이지 설계도] ${A.plan.length}장`,''];
+  A.plan.forEach((p,i)=>{ const f=byId(p.id), fill=A.fill[p.id]||{};
+    lines.push(`${i+1}. ${SLOT[p.k][2]} (${SLOT[p.k][3]}) - 공식 ${f.id} ${f.title}`, `   할 일: ${f.core}`, `   화면: ${f.screen}`);
+    f.inputs.forEach((inp,j)=>lines.push(`   - ${inp.label}: ${fill[j]||'(채우기)'}`)); lines.push(''); });
+  navigator.clipboard.writeText(lines.join('\n')).then(()=>toast('설계도를 복사했어요. 메모장이나 노션에 붙여 넣으세요'),()=>toast('복사하지 못했어요'));
+}
+$('copyAll').onclick=copyAll;
+if(A.plan){ render(); show('r'); }
+</script>
+</body>
+</html>
